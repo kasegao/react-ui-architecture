@@ -35,7 +35,7 @@ describe('useRevokeApiKey', () => {
     );
 
     await waitFor(() => expect(result.current.revokeDialog).toEqual({ type: 'closed' }));
-    expect(result.current.notice?.message).toBe('「本番バッチ」を失効しました。');
+    expect(result.current.notice).toMatchObject({ type: 'revoked', keyName: '本番バッチ' });
 
     act(() => result.current.notice?.onDismiss());
     expect(result.current.notice).toBeNull();
@@ -59,9 +59,7 @@ describe('useRevokeApiKey', () => {
     act(() => result.current.requestRevoke(target));
     act(() => dialog(result.current.revokeDialog, 'confirming').onConfirm());
     await waitFor(() => expect(result.current.revokeDialog.type).toBe('failed'));
-    expect(dialog(result.current.revokeDialog, 'failed').message).toBe(
-      'APIキーを失効できませんでした。',
-    );
+    expect(dialog(result.current.revokeDialog, 'failed').keyName).toBe('本番バッチ');
 
     act(() => dialog(result.current.revokeDialog, 'failed').onCancel());
     expect(result.current.revokeDialog).toEqual({ type: 'closed' });

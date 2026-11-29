@@ -9,7 +9,7 @@ import {
 describe('validateApiKeyForm', () => {
   it('名前が空白だけならエラー', () => {
     expect(validateApiKeyForm({ ...initialFormValues, name: '  ' })).toEqual({
-      name: '名前を入力してください。',
+      name: 'required',
     });
   });
 
@@ -20,7 +20,7 @@ describe('validateApiKeyForm', () => {
 
   it('名前が41文字ならエラー', () => {
     expect(validateApiKeyForm({ ...initialFormValues, name: 'あ'.repeat(41) })).toEqual({
-      name: '名前は40文字以内で入力してください。',
+      name: 'too-long',
     });
   });
 });

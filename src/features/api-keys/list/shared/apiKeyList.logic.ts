@@ -24,11 +24,11 @@ export function toApiKeyItem(key: ApiKey, now: Date): ApiKeyItem {
     id: key.id,
     name: key.name,
     maskedKey: `${key.prefix}…`,
-    scopeLabel: key.scope === 'write' ? '読み取り・書き込み' : '読み取りのみ',
+    scope: key.scope,
     status,
     createdAt: formatDate(key.createdAt),
-    expiresAt: key.expiresAt === null ? '無期限' : formatDate(key.expiresAt),
-    lastUsedAt: key.lastUsedAt === null ? '未使用' : formatDate(key.lastUsedAt),
+    expiresAt: key.expiresAt === null ? null : formatDate(key.expiresAt),
+    lastUsedAt: key.lastUsedAt === null ? null : formatDate(key.lastUsedAt),
     canRevoke: status === 'active',
   };
 }

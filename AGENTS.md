@@ -14,6 +14,7 @@ Viewを先に実装してStorybookでレビューする開発の進め方を検�
 | スタイルとフォントの扱い | [docs/FRONTEND.md](docs/FRONTEND.md) |
 | ViewModelの型の書き方 | [docs/design-docs/viewmodel-states.md](docs/design-docs/viewmodel-states.md) |
 | PCとSPで画面を分ける基準 | [docs/design-docs/adaptive-layout.md](docs/design-docs/adaptive-layout.md) |
+| 文言と多言語対応の扱い | [docs/design-docs/i18n.md](docs/design-docs/i18n.md) |
 | このサンプルで検証したいこと | [docs/design-docs/core-beliefs.md](docs/design-docs/core-beliefs.md) |
 | 起動方法 | [README.md](README.md) |
 
@@ -21,12 +22,13 @@ Viewを先に実装してStorybookでレビューする開発の進め方を検�
 
 - 画面は `XxxViewModel.ts`、`XxxView.tsx`、`xxx.logic.ts`、`useXxx.ts`、`XxxPage.tsx` に分けます。
 - 画面を追加・変更するときは、ViewModelの型を先に変えます。
-- `*View.tsx` と `*Parts.tsx` は、ViewModel、`@kasegao/dads-ui`、同じ画面の `*Parts.tsx` だけに依存させます。Hook、Logic、APIクライアント、ルーターをimportしません。
+- `*View.tsx` と `*Parts.tsx` は、ViewModel、`@kasegao/dads-ui`、同じ画面の `*Parts.tsx`、`react-i18next` の `useTranslation` だけに依存させます。Hook、Logic、APIクライアント、ルーターをimportしません。
 - PCとSPで操作の流れが違う画面は `desktop/`、`mobile/`、`shared/` に分けます。`desktop/` と `mobile/` は互いをimportしません。操作の流れが同じ画面は分けません。
 - 画面構成は、Pageが `useViewportLayout` で選びます。切り替えの前後で保つ状態は、PageかURLに置きます。
+- 画面の文言は `src/i18n/locales/` のJSONに置き、Viewが `useTranslation()` で引きます。ViewModel、Logic、Hookは、文言ではなくコードや値を扱います。文言を足すときは、`ja.json` と `en.json` の両方に足します。
 - スタイルは、Viewと同じファイルにトークン名で書きます。トークンにない値は `'[40rem]'` のように角括弧で囲みます。CSSファイルは追加しません。
-- ViewModelの状態を増やしたら、対応するStoryを追加します。SPの幅で確認するStoryには、`mobile` タグと `globals.viewport` を付けます。
-- 状態だけを表すStoryでは、表示するStoryが変わる操作のコールバックに `linkTo` で遷移先を指定します。名前が「操作: 」で始まるStoryには `fn()` を渡します。
+- ViewModelの状態を増やしたら、対応するStoryを追加します。Storyのタイトルと名前は英語で書きます。SPの幅で確認するStoryには、`mobile` タグと `globals.viewport` を付けます。
+- 状態だけを表すStoryでは、表示するStoryが変わる操作のコールバックに `@kasegao/storybook-flow/link` の `linkTo` で遷移先を指定します。そのStoryの表示で押せない操作と、名前が「Interact: 」で始まるStoryには `fn()` を渡します。
 - パッケージのバージョンは完全指定にします。
 
 ## 変更後に実行するコマンド

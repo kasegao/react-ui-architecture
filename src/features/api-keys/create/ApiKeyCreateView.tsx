@@ -20,6 +20,7 @@ import {
 import { css } from '@kasegao/dads-ui/css';
 import { flex, stack } from '@kasegao/dads-ui/patterns';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import type {
   ApiKeyCreateViewModel,
   ApiKeyFormExpiry,
@@ -32,23 +33,15 @@ type CreatedViewModel = Extract<ApiKeyCreateViewModel, { type: 'created' }>;
 const narrowStack = stack({ gap: '24', maxWidth: '[40rem]' });
 const actions = flex({ wrap: 'wrap', gap: '16' });
 
-const scopeOptions: { value: ApiKeyFormScope; label: string }[] = [
-  { value: 'read', label: '読み取りのみ' },
-  { value: 'write', label: '読み取り・書き込み' },
-];
-
-const expiryOptions: { value: ApiKeyFormExpiry; label: string }[] = [
-  { value: '30', label: '30日' },
-  { value: '90', label: '90日' },
-  { value: '365', label: '1年' },
-  { value: 'never', label: '無期限' },
-];
+const scopes: ApiKeyFormScope[] = ['read', 'write'];
+const expiries: ApiKeyFormExpiry[] = ['30', '90', '365', 'never'];
 
 export function ApiKeyCreateView(viewModel: ApiKeyCreateViewModel) {
+  const { t } = useTranslation();
   return (
     <div className={stack({ gap: '24' })}>
       <Heading size='32'>
-        <HeadingTitle level='h1'>APIキーを発行</HeadingTitle>
+        <HeadingTitle level='h1'>{t('apiKeyCreate.title')}</HeadingTitle>
       </Heading>
       {viewModel.type === 'created' ? <Created {...viewModel} /> : <Form viewModel={viewModel} />}
     </div>
@@ -60,6 +53,7 @@ function Form({ viewModel }: { viewModel: FormViewModel }) {
   const nameSupportId = useId();
   const nameErrorId = useId();
   const expiryId = useId();
+  const { t } = useTranslation();
 
   const { values } = viewModel;
   const editing = viewModel.type === 'editing' ? viewModel : null;
@@ -74,17 +68,18 @@ function Form({ viewModel }: { viewModel: FormViewModel }) {
         editing?.onSubmit();
       }}
     >
-      {editing?.submitError && (
-        <NotificationBanner bannerStyle='standard' type='error' title={editing.submitError}>
-          <NotificationBannerBody>時間をおいて、もう一度お試しください。</NotificationBannerBody>
+      {editing?.submitFailed && (
+        <NotificationBanner bannerStyle='standard' type='error' title={t('apiKeyCreate.submitFailed')}>
+          <NotificationBannerBody>{t('common.retryLater')}</NotificationBannerBody>
         </NotificationBanner>
       )}
 
       <FormControlLabel>
         <Label htmlFor={nameId}>
-          名前<RequirementBadge>※必須</RequirementBadge>
+          {t('apiKey.name')}
+          <RequirementBadge>{t('apiKeyCreate.required')}</RequirementBadge>
         </Label>
-        <SupportText id={nameSupportId}>用途が分かる名前を40文字以内で入力します。</SupportText>
+        <SupportText id={nameSupportId}>{t('apiKeyCreate.nameSupport')}</SupportText>
         <div>
           <Input
             id={nameId}
@@ -97,28 +92,30 @@ function Form({ viewModel }: { viewModel: FormViewModel }) {
             onChange={(event) => editing?.onChange({ name: event.target.value })}
           />
         </div>
-        {nameError && <ErrorText id={nameErrorId}>＊{nameError}</ErrorText>}
+        {nameError && (
+          <ErrorText id={nameErrorId}>{t(`apiKeyCreate.nameErrors.${nameError}`)}</ErrorText>
+        )}
       </FormControlLabel>
 
       <FormControlLabel as='fieldset' disabled={!editing}>
-        <Legend>権限</Legend>
+        <Legend>{t('apiKey.scope')}</Legend>
         <div className={stack({ gap: '8' })}>
-          {scopeOptions.map((option) => (
+          {scopes.map((scope) => (
             <Radio
-              key={option.value}
+              key={scope}
               name='scope'
-              value={option.value}
-              checked={values.scope === option.value}
-              onChange={() => editing?.onChange({ scope: option.value })}
+              value={scope}
+              checked={values.scope === scope}
+              onChange={() => editing?.onChange({ scope })}
             >
-              {option.label}
+              {t(`apiKey.scopes.${scope}`)}
             </Radio>
           ))}
         </div>
       </FormControlLabel>
 
       <FormControlLabel>
-        <Label htmlFor={expiryId}>有効期限</Label>
+        <Label htmlFor={expiryId}>{t('apiKey.expiresAt')}</Label>
         <div>
           <Select
             id={expiryId}
@@ -126,9 +123,9 @@ function Form({ viewModel }: { viewModel: FormViewModel }) {
             disabled={!editing}
             onChange={(event) => editing?.onChange({ expiry: event.target.value as ApiKeyFormExpiry })}
           >
-            {expiryOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            {expiries.map((expiry) => (
+              <option key={expiry} value={expiry}>
+                {t(`apiKeyCreate.expiries.${expiry}`)}
               </option>
             ))}
           </Select>
@@ -137,7 +134,7 @@ function Form({ viewModel }: { viewModel: FormViewModel }) {
 
       <div className={actions}>
         <Button type='submit' size='lg' variant='solid-fill' disabled={!editing}>
-          {editing ? '発行する' : '発行しています'}
+          {editing ? t('apiKeyCreate.submit') : t('apiKeyCreate.submitting')}
         </Button>
         <Button
           type='button'
@@ -146,7 +143,7 @@ function Form({ viewModel }: { viewModel: FormViewModel }) {
           disabled={!editing}
           onClick={editing?.onCancel}
         >
-          キャンセル
+          {t('common.cancel')}
         </Button>
       </div>
     </form>
@@ -154,27 +151,26 @@ function Form({ viewModel }: { viewModel: FormViewModel }) {
 }
 
 function Created({ keyName, secret, onDone }: CreatedViewModel) {
+  const { t } = useTranslation();
   return (
     <div className={narrowStack}>
       <NotificationBanner
         bannerStyle='standard'
         type='success'
-        title='APIキーを発行しました'
+        title={t('apiKeyCreate.created')}
         headingLevel='h2'
       >
-        <NotificationBannerBody>
-          シークレットは、この画面を離れると再表示できません。安全な場所に保存してください。
-        </NotificationBannerBody>
+        <NotificationBannerBody>{t('apiKeyCreate.createdBody')}</NotificationBannerBody>
       </NotificationBanner>
       <Dl>
-        <Dt>名前</Dt>
+        <Dt>{t('apiKey.name')}</Dt>
         <Dd>{keyName}</Dd>
-        <Dt>シークレット</Dt>
+        <Dt>{t('apiKey.secret')}</Dt>
         <Dd className={css({ fontFamily: 'mono', overflowWrap: 'anywhere' })}>{secret}</Dd>
       </Dl>
       <div className={actions}>
         <Button size='lg' variant='solid-fill' onClick={onDone}>
-          一覧へ戻る
+          {t('common.backToList')}
         </Button>
       </div>
     </div>

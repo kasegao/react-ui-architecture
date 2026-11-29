@@ -14,6 +14,7 @@ import {
 } from '@kasegao/dads-ui';
 import { css } from '@kasegao/dads-ui/css';
 import { flex, stack } from '@kasegao/dads-ui/patterns';
+import { useTranslation } from 'react-i18next';
 import {
   ApiKeyListCount,
   ApiKeyListFilterForm,
@@ -37,6 +38,7 @@ export function ApiKeyListMobileView({
   notice,
   onCreate,
 }: ApiKeyListMobileViewModel) {
+  const { t } = useTranslation();
   return (
     <div className={stack({ gap: '24' })}>
       {screen.type === 'detail' ? (
@@ -44,10 +46,10 @@ export function ApiKeyListMobileView({
       ) : (
         <>
           <Heading size='28'>
-            <HeadingTitle level='h1'>APIキー</HeadingTitle>
+            <HeadingTitle level='h1'>{t('apiKeyList.title')}</HeadingTitle>
           </Heading>
           <Button className={fullWidth} size='lg' variant='solid-fill' onClick={onCreate}>
-            APIキーを発行
+            {t('apiKeyList.create')}
           </Button>
           <ApiKeyListNotice notice={notice} />
           {screen.type === 'list' ? (
@@ -63,12 +65,13 @@ export function ApiKeyListMobileView({
 }
 
 function List({ screen: { filter, items, totalCount, onOpen } }: { screen: ListScreen }) {
+  const { t } = useTranslation();
   return (
     <>
       <ApiKeyListFilterForm filter={filter} />
       <ApiKeyListCount total={totalCount} shown={items.length} />
       {items.length === 0 ? (
-        <p>条件に一致するAPIキーはありません。</p>
+        <p>{t('apiKeyList.noMatch')}</p>
       ) : (
         <ul>
           {items.map((item) => (
@@ -101,11 +104,12 @@ function Detail({
   screen: DetailScreen;
   notice: ApiKeyListMobileViewModel['notice'];
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <div>
         <Button size='md' variant='text' onClick={onBack}>
-          一覧へ戻る
+          {t('common.backToList')}
         </Button>
       </div>
       <div className={flex({ wrap: 'wrap', align: 'center', gap: '8' })}>
@@ -116,20 +120,20 @@ function Detail({
       </div>
       <ApiKeyListNotice notice={notice} />
       <Dl>
-        <Dt>キー</Dt>
+        <Dt>{t('apiKey.key')}</Dt>
         <Dd className={mono}>{item.maskedKey}</Dd>
-        <Dt>権限</Dt>
-        <Dd>{item.scopeLabel}</Dd>
-        <Dt>作成日</Dt>
+        <Dt>{t('apiKey.scope')}</Dt>
+        <Dd>{t(`apiKey.scopes.${item.scope}`)}</Dd>
+        <Dt>{t('apiKey.createdAt')}</Dt>
         <Dd>{item.createdAt}</Dd>
-        <Dt>有効期限</Dt>
-        <Dd>{item.expiresAt}</Dd>
-        <Dt>最終使用日</Dt>
-        <Dd>{item.lastUsedAt}</Dd>
+        <Dt>{t('apiKey.expiresAt')}</Dt>
+        <Dd>{item.expiresAt ?? t('apiKey.neverExpires')}</Dd>
+        <Dt>{t('apiKey.lastUsedAt')}</Dt>
+        <Dd>{item.lastUsedAt ?? t('apiKey.neverUsed')}</Dd>
       </Dl>
       {item.canRevoke && (
         <Button className={fullWidth} size='lg' variant='outline' onClick={onRevoke}>
-          このキーを失効
+          {t('apiKeyList.revokeThisKey')}
         </Button>
       )}
     </>

@@ -23,12 +23,13 @@ Coding Agentに作業を任せるときは、工程ごとに、変更してよ�
 
 ## Story間のリンク
 
-状態だけを表すStoryでは、表示するStoryが変わる操作のコールバックに、`@storybook/addon-links`の`linkTo('タイトル', 'Story名')`を渡します。例えば、PC用の一覧のStoryで「APIキーを発行」を押すと、発行画面の「入力」のStoryへ移動します。
+状態だけを表すStoryでは、表示するStoryが変わる操作のコールバックに、`@kasegao/storybook-flow/link`の`linkTo('タイトル', 'Story名')`を渡します。例えば、PC用の一覧のStoryで「APIキーを発行」を押すと、発行画面の「Editing」のStoryへ移動します。
 
 - 遷移先には、操作の結果として表示される状態のStoryを選びます。「送信中」のように自動で次へ進む状態は経由しません。確認ダイアログで「失効する」を押すと、「失効の完了通知」へ移動します。
 - SPの幅で確認するStoryからは、SPの幅で確認するStoryへ移動させます。
 - 絞り込みの入力のように、同じStoryの中で値を変える操作には`fn()`を渡します。
-- 名前が「操作: 」で始まるStoryには、`linkTo`ではなく`fn()`を渡します。`play`関数がボタンを押すため、`linkTo`を渡すと、Storybookで開いた直後に別のStoryへ移動します。
+- そのStoryの表示で押せない操作には、`linkTo`ではなく`fn()`を渡します。ダイアログの後ろにあるボタンや、その状態では表示されないボタンが当たります。
+- 名前が「Interact: 」で始まるStoryには、`linkTo`ではなく`fn()`を渡します。`play`関数がボタンを押すため、`linkTo`を渡すと、Storybookで開いた直後に別のStoryへ移動します。
 - `linkTo`の引数は文字列リテラルで書きます。遷移先のStoryがあることを、`src/storyLinks.test.ts`が検査します。
 
 ## 変更後に実行するコマンド

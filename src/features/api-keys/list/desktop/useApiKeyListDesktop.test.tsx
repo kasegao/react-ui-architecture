@@ -48,7 +48,9 @@ describe('useApiKeyListDesktop', () => {
     expect(revokeDialog.keyName).toBe('本番バッチ');
 
     act(() => revokeDialog.onConfirm());
-    await waitFor(() => expect(result.current.notice?.message).toBe('「本番バッチ」を失効しました。'));
+    await waitFor(() =>
+      expect(result.current.notice).toMatchObject({ type: 'revoked', keyName: '本番バッチ' }),
+    );
     expect(result.current.revokeDialog).toEqual({ type: 'closed' });
     expect(ready(result.current).rows[0]).toMatchObject({ status: 'revoked', canRevoke: false });
   });

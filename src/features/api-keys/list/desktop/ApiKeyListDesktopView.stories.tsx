@@ -1,4 +1,4 @@
-import { linkTo } from '@storybook/addon-links';
+import { linkTo } from '@kasegao/storybook-flow/link';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { ApiKeyListDesktopView } from './ApiKeyListDesktopView';
@@ -7,20 +7,20 @@ import type { ApiKeyItem, ApiKeyListDesktopContent } from './ApiKeyListDesktopVi
 const rows: ApiKeyItem[] = [
   {
     id: 'key_1',
-    name: '本番バッチ',
+    name: 'production-batch',
     maskedKey: 'dk_live_8f3a…',
-    scopeLabel: '読み取り・書き込み',
+    scope: 'write',
     status: 'active',
     createdAt: '2026/04/01',
-    expiresAt: '無期限',
+    expiresAt: null,
     lastUsedAt: '2026/11/26',
     canRevoke: true,
   },
   {
     id: 'key_2',
-    name: 'ダッシュボード連携',
+    name: 'dashboard',
     maskedKey: 'dk_live_27c1…',
-    scopeLabel: '読み取りのみ',
+    scope: 'read',
     status: 'active',
     createdAt: '2026/06/15',
     expiresAt: '2027/06/15',
@@ -29,9 +29,9 @@ const rows: ApiKeyItem[] = [
   },
   {
     id: 'key_3',
-    name: '検証環境',
+    name: 'staging',
     maskedKey: 'dk_test_b902…',
-    scopeLabel: '読み取り・書き込み',
+    scope: 'write',
     status: 'expired',
     createdAt: '2026/01/10',
     expiresAt: '2026/04/10',
@@ -40,12 +40,12 @@ const rows: ApiKeyItem[] = [
   },
   {
     id: 'key_4',
-    name: '旧バッチ',
+    name: 'legacy-batch',
     maskedKey: 'dk_live_51de…',
-    scopeLabel: '読み取り・書き込み',
+    scope: 'write',
     status: 'revoked',
     createdAt: '2025/09/01',
-    expiresAt: '無期限',
+    expiresAt: null,
     lastUsedAt: '2026/04/01',
     canRevoke: false,
   },
@@ -61,10 +61,10 @@ const onCancel = fn();
 
 // 状態だけを表すStoryでは、操作の結果として表示されるStoryへ移動する。
 // 送信中のような途中の状態は経由しない
-const toList = linkTo('Pages/APIキー一覧/PC', '一覧');
-const toRevokeConfirming = linkTo('Pages/APIキー一覧/PC', '失効の確認');
-const toRevoked = linkTo('Pages/APIキー一覧/PC', '失効の完了通知');
-const toCreate = linkTo('Pages/APIキー発行', '入力');
+const toList = linkTo('Pages/API keys/Desktop', 'List');
+const toRevokeConfirming = linkTo('Pages/API keys/Desktop', 'Confirm revoke');
+const toRevoked = linkTo('Pages/API keys/Desktop', 'Revoked');
+const toCreate = linkTo('Pages/Create API key', 'Editing');
 
 const ready = (patch: Partial<Extract<ApiKeyListDesktopContent, { type: 'ready' }>> = {}) =>
   ({
@@ -76,8 +76,12 @@ const ready = (patch: Partial<Extract<ApiKeyListDesktopContent, { type: 'ready' 
     ...patch,
   }) satisfies ApiKeyListDesktopContent;
 
+// ダイアログを開いている間は、後ろにある一覧を操作できない。
+// 押せない操作にリンクを渡すと、画面遷移のビューアーに矢印が出る
+const behindDialog = { content: ready({ onRevoke }), onCreate };
+
 const meta = {
-  title: 'Pages/APIキー一覧/PC',
+  title: 'Pages/API keys/Desktop',
   component: ApiKeyListDesktopView,
   args: {
     content: ready(),
@@ -90,41 +94,44 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Ready: Story = { name: '一覧' };
+export const Ready: Story = { name: 'List' };
 
 export const NoMatch: Story = {
-  name: '絞り込み結果が0件',
+  name: 'No matches',
   args: {
     content: ready({
-      filter: { keyword: 'staging', status: 'active', onKeywordChange, onStatusChange },
+      filter: { keyword: 'unknown', status: 'active', onKeywordChange, onStatusChange },
       rows: [],
+      // 行がないので、失効のボタンも表示されない
+      onRevoke,
     }),
   },
 };
 
 export const Loading: Story = {
-  name: '読み込み中',
+  name: 'Loading',
   args: { content: { type: 'loading' } },
 };
 
 export const LoadError: Story = {
-  name: '取得エラー',
+  name: 'Load error',
   args: {
-    content: { type: 'error', message: 'APIキーの一覧を取得できませんでした。', onRetry: toList },
+    content: { type: 'error', onRetry: toList },
   },
 };
 
 export const Empty: Story = {
-  name: '0件',
+  name: 'Empty',
   args: { content: { type: 'empty' } },
 };
 
 export const RevokeConfirming: Story = {
-  name: '失効の確認',
+  name: 'Confirm revoke',
   args: {
+    ...behindDialog,
     revokeDialog: {
       type: 'confirming',
-      keyName: '本番バッチ',
+      keyName: 'production-batch',
       onConfirm: toRevoked,
       onCancel: toList,
     },
@@ -132,17 +139,17 @@ export const RevokeConfirming: Story = {
 };
 
 export const RevokeSubmitting: Story = {
-  name: '失効の送信中',
-  args: { revokeDialog: { type: 'submitting', keyName: '本番バッチ' } },
+  name: 'Revoking',
+  args: { ...behindDialog, revokeDialog: { type: 'submitting', keyName: 'production-batch' } },
 };
 
 export const RevokeFailed: Story = {
-  name: '失効エラー',
+  name: 'Revoke failed',
   args: {
+    ...behindDialog,
     revokeDialog: {
       type: 'failed',
-      keyName: '本番バッチ',
-      message: 'APIキーを失効できませんでした。',
+      keyName: 'production-batch',
       onConfirm: toRevoked,
       onCancel: toList,
     },
@@ -150,26 +157,26 @@ export const RevokeFailed: Story = {
 };
 
 export const Revoked: Story = {
-  name: '失効の完了通知',
+  name: 'Revoked',
   args: {
     content: ready({
       rows: rows.map((row) =>
         row.id === 'key_1' ? { ...row, status: 'revoked', canRevoke: false } : row,
       ),
     }),
-    notice: { message: '「本番バッチ」を失効しました。', onDismiss: fn() },
+    notice: { type: 'revoked', keyName: 'production-batch', onDismiss: fn() },
   },
 };
 
 export const InteractReady: Story = {
-  name: '操作: 一覧',
+  name: 'Interact: List',
   args: { content: ready({ onRevoke }), onCreate },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getAllByRole('row')).toHaveLength(rows.length + 1);
     // 有効なキーにだけ失効ボタンがある
     await expect(canvas.getAllByRole('button', { name: /を失効$/ })).toHaveLength(2);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'ダッシュボード連携を失効' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'dashboardを失効' }));
     await expect(onRevoke).toHaveBeenCalledWith('key_2');
 
     await userEvent.type(canvas.getByLabelText('キーワード'), 'b');
@@ -184,9 +191,9 @@ export const InteractReady: Story = {
 };
 
 export const InteractLoadError: Story = {
-  name: '操作: 取得エラー',
+  name: 'Interact: Load error',
   args: {
-    content: { type: 'error', message: 'APIキーの一覧を取得できませんでした。', onRetry },
+    content: { type: 'error', onRetry },
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '再読み込み' }));
@@ -195,11 +202,11 @@ export const InteractLoadError: Story = {
 };
 
 export const InteractRevokeConfirming: Story = {
-  name: '操作: 失効の確認',
-  args: { revokeDialog: { type: 'confirming', keyName: '本番バッチ', onConfirm, onCancel } },
+  name: 'Interact: Confirm revoke',
+  args: { revokeDialog: { type: 'confirming', keyName: 'production-batch', onConfirm, onCancel } },
   play: async ({ canvas, userEvent }) => {
     const dialog = canvas.getByRole('dialog', { name: 'APIキーを失効しますか' });
-    await expect(dialog).toHaveTextContent('「本番バッチ」を失効すると');
+    await expect(dialog).toHaveTextContent('「production-batch」を失効すると');
 
     await userEvent.click(canvas.getByRole('button', { name: '失効する' }));
     await expect(onConfirm).toHaveBeenCalledOnce();
@@ -211,7 +218,7 @@ export const InteractRevokeConfirming: Story = {
 
 export const InteractRevokeSubmitting: Story = {
   ...RevokeSubmitting,
-  name: '操作: 失効の送信中',
+  name: 'Interact: Revoking',
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: '失効しています' })).toBeDisabled();
     await expect(canvas.getByRole('button', { name: 'キャンセル' })).toBeDisabled();

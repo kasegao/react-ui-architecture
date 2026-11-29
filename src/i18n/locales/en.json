@@ -1,0 +1,76 @@
+{
+  "app": {
+    "serviceName": "Sample Console"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "backToList": "Back to list",
+    "retryLater": "Please try again later."
+  },
+  "apiKey": {
+    "name": "Name",
+    "key": "Key",
+    "secret": "Secret",
+    "scope": "Scope",
+    "status": "Status",
+    "createdAt": "Created",
+    "expiresAt": "Expires",
+    "lastUsedAt": "Last used",
+    "actions": "Actions",
+    "scopes": {
+      "read": "Read only",
+      "write": "Read and write"
+    },
+    "statuses": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "neverExpires": "Never",
+    "neverUsed": "Never used"
+  },
+  "apiKeyList": {
+    "title": "API keys",
+    "create": "Create API key",
+    "loading": "Loading",
+    "loadErrorTitle": "The list cannot be displayed",
+    "loadErrorBody": "Failed to load the API keys.",
+    "reload": "Reload",
+    "empty": "There are no API keys yet. Create one with \"Create API key\".",
+    "noMatch": "No API keys match the filter.",
+    "keyword": "Keyword",
+    "allStatuses": "All",
+    "count": "Showing {{shown}} of {{total}}",
+    "revoke": "Revoke",
+    "revokeKey": "Revoke {{name}}",
+    "revokeThisKey": "Revoke this key",
+    "revoked": "Revoked \"{{name}}\".",
+    "revokeDialog": {
+      "title": "Revoke this API key?",
+      "body": "After \"{{name}}\" is revoked, requests that use this key are rejected. This cannot be undone.",
+      "failed": "* Failed to revoke the API key.",
+      "confirm": "Revoke",
+      "submitting": "Revoking"
+    }
+  },
+  "apiKeyCreate": {
+    "title": "Create API key",
+    "submitFailed": "Failed to create the API key.",
+    "required": "Required",
+    "nameSupport": "Enter a name of up to 40 characters that describes its purpose.",
+    "nameErrors": {
+      "required": "* Enter a name.",
+      "too-long": "* Enter a name of up to 40 characters."
+    },
+    "expiries": {
+      "30": "30 days",
+      "90": "90 days",
+      "365": "1 year",
+      "never": "Never"
+    },
+    "submit": "Create",
+    "submitting": "Creating",
+    "created": "API key created",
+    "createdBody": "The secret cannot be shown again after you leave this page. Store it somewhere safe."
+  }
+}

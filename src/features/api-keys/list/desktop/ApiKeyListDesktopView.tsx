@@ -13,6 +13,7 @@ import {
 } from '@kasegao/dads-ui';
 import { css } from '@kasegao/dads-ui/css';
 import { flex, stack } from '@kasegao/dads-ui/patterns';
+import { useTranslation } from 'react-i18next';
 import {
   ApiKeyListCount,
   ApiKeyListFilterForm,
@@ -34,14 +35,15 @@ export function ApiKeyListDesktopView({
   notice,
   onCreate,
 }: ApiKeyListDesktopViewModel) {
+  const { t } = useTranslation();
   return (
     <div className={stack({ gap: '24' })}>
       <div className={flex({ wrap: 'wrap', align: 'center', justify: 'space-between', gap: '16' })}>
         <Heading size='32'>
-          <HeadingTitle level='h1'>APIキー</HeadingTitle>
+          <HeadingTitle level='h1'>{t('apiKeyList.title')}</HeadingTitle>
         </Heading>
         <Button size='md' variant='solid-fill' onClick={onCreate}>
-          APIキーを発行
+          {t('apiKeyList.create')}
         </Button>
       </div>
       <ApiKeyListNotice notice={notice} />
@@ -52,6 +54,7 @@ export function ApiKeyListDesktopView({
 }
 
 function Content({ content }: { content: ApiKeyListDesktopContent }) {
+  const { t } = useTranslation();
   if (content.type !== 'ready') return <ApiKeyListUnavailableView state={content} />;
 
   const { filter, rows, totalCount, onRevoke } = content;
@@ -60,20 +63,20 @@ function Content({ content }: { content: ApiKeyListDesktopContent }) {
       <ApiKeyListFilterForm filter={filter} />
       <ApiKeyListCount total={totalCount} shown={rows.length} />
       {rows.length === 0 ? (
-        <p>条件に一致するAPIキーはありません。</p>
+        <p>{t('apiKeyList.noMatch')}</p>
       ) : (
         <TableContainer rowHoverHighlight={true}>
           <Table width='full'>
             <TableHead>
               <TableRow>
-                <TableColHeader>名前</TableColHeader>
-                <TableColHeader>キー</TableColHeader>
-                <TableColHeader>権限</TableColHeader>
-                <TableColHeader>状態</TableColHeader>
-                <TableColHeader>作成日</TableColHeader>
-                <TableColHeader>有効期限</TableColHeader>
-                <TableColHeader>最終使用日</TableColHeader>
-                <TableColHeader>操作</TableColHeader>
+                <TableColHeader>{t('apiKey.name')}</TableColHeader>
+                <TableColHeader>{t('apiKey.key')}</TableColHeader>
+                <TableColHeader>{t('apiKey.scope')}</TableColHeader>
+                <TableColHeader>{t('apiKey.status')}</TableColHeader>
+                <TableColHeader>{t('apiKey.createdAt')}</TableColHeader>
+                <TableColHeader>{t('apiKey.expiresAt')}</TableColHeader>
+                <TableColHeader>{t('apiKey.lastUsedAt')}</TableColHeader>
+                <TableColHeader>{t('apiKey.actions')}</TableColHeader>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -81,22 +84,22 @@ function Content({ content }: { content: ApiKeyListDesktopContent }) {
                 <TableRow key={row.id}>
                   <TableRowHeader>{row.name}</TableRowHeader>
                   <TableCell className={css({ fontFamily: 'mono' })}>{row.maskedKey}</TableCell>
-                  <TableCell className={nowrap}>{row.scopeLabel}</TableCell>
+                  <TableCell className={nowrap}>{t(`apiKey.scopes.${row.scope}`)}</TableCell>
                   <TableCell className={nowrap}>
                     <ApiKeyStatusChip status={row.status} />
                   </TableCell>
                   <TableCell>{row.createdAt}</TableCell>
-                  <TableCell>{row.expiresAt}</TableCell>
-                  <TableCell>{row.lastUsedAt}</TableCell>
+                  <TableCell>{row.expiresAt ?? t('apiKey.neverExpires')}</TableCell>
+                  <TableCell>{row.lastUsedAt ?? t('apiKey.neverUsed')}</TableCell>
                   <TableCell>
                     {row.canRevoke && (
                       <Button
                         size='xs'
                         variant='outline'
-                        aria-label={`${row.name}を失効`}
+                        aria-label={t('apiKeyList.revokeKey', { name: row.name })}
                         onClick={() => onRevoke(row.id)}
                       >
-                        失効
+                        {t('apiKeyList.revoke')}
                       </Button>
                     )}
                   </TableCell>

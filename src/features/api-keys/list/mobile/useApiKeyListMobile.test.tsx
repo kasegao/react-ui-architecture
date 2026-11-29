@@ -67,7 +67,9 @@ describe('useApiKeyListMobile', () => {
     expect(revokeDialog.keyName).toBe('CI');
 
     act(() => revokeDialog.onConfirm());
-    await waitFor(() => expect(result.current.notice?.message).toBe('「CI」を失効しました。'));
+    await waitFor(() =>
+      expect(result.current.notice).toMatchObject({ type: 'revoked', keyName: 'CI' }),
+    );
     expect(screen(result.current, 'detail').item).toMatchObject({
       status: 'revoked',
       canRevoke: false,

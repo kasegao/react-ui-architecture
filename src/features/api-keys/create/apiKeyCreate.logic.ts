@@ -7,10 +7,8 @@ export const initialFormValues: ApiKeyFormValues = { name: '', scope: 'read', ex
 
 export function validateApiKeyForm(values: ApiKeyFormValues): ApiKeyFormErrors {
   const name = values.name.trim();
-  if (name === '') return { name: '名前を入力してください。' };
-  if (name.length > NAME_MAX_LENGTH) {
-    return { name: `名前は${NAME_MAX_LENGTH}文字以内で入力してください。` };
-  }
+  if (name === '') return { name: 'required' };
+  if (name.length > NAME_MAX_LENGTH) return { name: 'too-long' };
   return {};
 }
 
