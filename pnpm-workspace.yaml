@@ -5,3 +5,4 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@kasegao/dads-ui@0.1.0 || 1.0.0'
+  - '@kasegao/storybook-flow@1.0.0'

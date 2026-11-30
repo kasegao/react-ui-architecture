@@ -1,0 +1,76 @@
+{
+  "app": {
+    "serviceName": "サンプルコンソール"
+  },
+  "common": {
+    "cancel": "キャンセル",
+    "backToList": "一覧へ戻る",
+    "retryLater": "時間をおいて、もう一度お試しください。"
+  },
+  "apiKey": {
+    "name": "名前",
+    "key": "キー",
+    "secret": "シークレット",
+    "scope": "権限",
+    "status": "状態",
+    "createdAt": "作成日",
+    "expiresAt": "有効期限",
+    "lastUsedAt": "最終使用日",
+    "actions": "操作",
+    "scopes": {
+      "read": "読み取りのみ",
+      "write": "読み取り・書き込み"
+    },
+    "statuses": {
+      "active": "有効",
+      "expired": "期限切れ",
+      "revoked": "失効済み"
+    },
+    "neverExpires": "無期限",
+    "neverUsed": "未使用"
+  },
+  "apiKeyList": {
+    "title": "APIキー",
+    "create": "APIキーを発行",
+    "loading": "読み込み中",
+    "loadErrorTitle": "一覧を表示できません",
+    "loadErrorBody": "APIキーの一覧を取得できませんでした。",
+    "reload": "再読み込み",
+    "empty": "APIキーはまだありません。「APIキーを発行」から発行できます。",
+    "noMatch": "条件に一致するAPIキーはありません。",
+    "keyword": "キーワード",
+    "allStatuses": "すべて",
+    "count": "{{total}}件中{{shown}}件を表示",
+    "revoke": "失効",
+    "revokeKey": "{{name}}を失効",
+    "revokeThisKey": "このキーを失効",
+    "revoked": "「{{name}}」を失効しました。",
+    "revokeDialog": {
+      "title": "APIキーを失効しますか",
+      "body": "「{{name}}」を失効すると、このキーを使うリクエストは拒否されます。失効は取り消せません。",
+      "failed": "＊APIキーを失効できませんでした。",
+      "confirm": "失効する",
+      "submitting": "失効しています"
+    }
+  },
+  "apiKeyCreate": {
+    "title": "APIキーを発行",
+    "submitFailed": "APIキーを発行できませんでした。",
+    "required": "※必須",
+    "nameSupport": "用途が分かる名前を40文字以内で入力します。",
+    "nameErrors": {
+      "required": "＊名前を入力してください。",
+      "too-long": "＊名前は40文字以内で入力してください。"
+    },
+    "expiries": {
+      "30": "30日",
+      "90": "90日",
+      "365": "1年",
+      "never": "無期限"
+    },
+    "submit": "発行する",
+    "submitting": "発行しています",
+    "created": "APIキーを発行しました",
+    "createdBody": "シークレットは、この画面を離れると再表示できません。安全な場所に保存してください。"
+  }
+}

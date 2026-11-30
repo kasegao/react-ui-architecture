@@ -31,6 +31,26 @@ describe('Viewの依存', () => {
   });
 });
 
+describe('文言の依存', () => {
+  // 文言にするのはViewだけ。ViewModel、Logic、Hookは、文言ではなくコードを扱う
+  const files = globSync([
+    'src/features/**/*ViewModel.ts',
+    'src/features/**/*.types.ts',
+    'src/features/**/*.logic.ts',
+    'src/features/**/use*.ts',
+  ]);
+
+  it('ViewModel、Logic、Hookのファイルが見つかる', () => {
+    expect(files.length).toBeGreaterThan(0);
+  });
+
+  it.each(files)('%s は辞書と翻訳のライブラリーをimportしない', (file) => {
+    expect(readFileSync(file, 'utf8')).not.toMatch(
+      /from\s+'([^']*\/i18n(\/[^']*)?|i18next|react-i18next)'/,
+    );
+  });
+});
+
 describe('PC用とSP用の実装の依存', () => {
   const layouts = [
     { name: 'desktop', other: 'mobile' },

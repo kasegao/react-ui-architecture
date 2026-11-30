@@ -13,7 +13,12 @@ pnpm install
 pnpm exec playwright install chromium   # テスト用のブラウザー
 pnpm dev                                # アプリ: http://localhost:5173
 pnpm storybook                          # Storybook: http://localhost:6006
+pnpm flow                               # 画面遷移の一覧: http://localhost:6007（Storybookの起動が必要）
 ```
+
+`pnpm flow` は、Storyを画面遷移のグラフとして一覧する[Storybook Flow](https://github.com/kasegao/storybook-flow)を起動します。
+
+画面は日本語と英語で表示できます。アプリはブラウザーの言語設定で言語を決め、URLに `?lang=en` を付けると英語になります。Storybookでは、ツールバーの「Language」で切り替えます。
 
 アプリでは、ブラウザー上のMSWがAPIの代わりに応答します。データはメモリー上にあるため、ページを再読み込みすると初期状態に戻ります。
 

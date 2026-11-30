@@ -23,6 +23,7 @@ import {
 import { css } from '@kasegao/dads-ui/css';
 import { flex, stack } from '@kasegao/dads-ui/patterns';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import type {
   ApiKeyListFilter,
   ApiKeyListUnavailable,
@@ -34,24 +35,31 @@ import type {
 
 /** PC用とSP用のViewが共通で使うUI部品。幅に合わせて折り返す。 */
 
-const statusChips: Record<ApiKeyStatus, { label: string; color: ChipLabelColor }> = {
-  active: { label: '有効', color: 'green' },
-  expired: { label: '期限切れ', color: 'orange' },
-  revoked: { label: '失効済み', color: 'gray' },
+const statusColors: Record<ApiKeyStatus, ChipLabelColor> = {
+  active: 'green',
+  expired: 'orange',
+  revoked: 'gray',
 };
+const statuses: ApiKeyStatus[] = ['active', 'expired', 'revoked'];
 
 export function ApiKeyStatusChip({ status }: { status: ApiKeyStatus }) {
+  const { t } = useTranslation();
   return (
-    <ChipLabel variant='outlined' color={statusChips[status].color}>
-      {statusChips[status].label}
+    <ChipLabel variant='outlined' color={statusColors[status]}>
+      {t(`apiKey.statuses.${status}`)}
     </ChipLabel>
   );
 }
 
 export function ApiKeyListNotice({ notice }: { notice: Notice }) {
+  const { t } = useTranslation();
   if (!notice) return null;
   return (
-    <NotificationBanner bannerStyle='standard' type='success' title={notice.message}>
+    <NotificationBanner
+      bannerStyle='standard'
+      type='success'
+      title={t('apiKeyList.revoked', { name: notice.keyName })}
+    >
       <NotificationBannerClose onClick={notice.onDismiss} />
     </NotificationBanner>
   );
@@ -59,13 +67,14 @@ export function ApiKeyListNotice({ notice }: { notice: Notice }) {
 
 export function ApiKeyListUnavailableView({ state }: { state: ApiKeyListUnavailable }) {
   const loadingLabelId = useId();
+  const { t } = useTranslation();
 
   switch (state.type) {
     case 'loading':
       return (
         <ProgressIndicator type='stacked' aria-labelledby={loadingLabelId}>
           <ProgressIndicatorSpinner size='lg' />
-          <span id={loadingLabelId}>読み込み中</span>
+          <span id={loadingLabelId}>{t('apiKeyList.loading')}</span>
         </ProgressIndicator>
       );
 
@@ -74,14 +83,14 @@ export function ApiKeyListUnavailableView({ state }: { state: ApiKeyListUnavaila
         <NotificationBanner
           bannerStyle='standard'
           type='error'
-          title='一覧を表示できません'
+          title={t('apiKeyList.loadErrorTitle')}
           headingLevel='h2'
         >
           <NotificationBannerBody>
-            <p>{state.message}</p>
+            <p>{t('apiKeyList.loadErrorBody')}</p>
             <div className={css({ marginTop: '8' })}>
               <Button size='md' variant='outline' onClick={state.onRetry}>
-                再読み込み
+                {t('apiKeyList.reload')}
               </Button>
             </div>
           </NotificationBannerBody>
@@ -89,18 +98,19 @@ export function ApiKeyListUnavailableView({ state }: { state: ApiKeyListUnavaila
       );
 
     case 'empty':
-      return <p>APIキーはまだありません。「APIキーを発行」から発行できます。</p>;
+      return <p>{t('apiKeyList.empty')}</p>;
   }
 }
 
 export function ApiKeyListFilterForm({ filter }: { filter: ApiKeyListFilter }) {
   const keywordId = useId();
   const statusId = useId();
+  const { t } = useTranslation();
 
   return (
     <div className={flex({ wrap: 'wrap', align: 'flex-end', gap: '16' })}>
       <FormControlLabel>
-        <Label htmlFor={keywordId}>キーワード</Label>
+        <Label htmlFor={keywordId}>{t('apiKeyList.keyword')}</Label>
         <div>
           <Input
             id={keywordId}
@@ -111,7 +121,7 @@ export function ApiKeyListFilterForm({ filter }: { filter: ApiKeyListFilter }) {
         </div>
       </FormControlLabel>
       <FormControlLabel>
-        <Label htmlFor={statusId}>状態</Label>
+        <Label htmlFor={statusId}>{t('apiKey.status')}</Label>
         <div>
           <Select
             id={statusId}
@@ -119,10 +129,12 @@ export function ApiKeyListFilterForm({ filter }: { filter: ApiKeyListFilter }) {
             value={filter.status}
             onChange={(event) => filter.onStatusChange(event.target.value as StatusFilter)}
           >
-            <option value='all'>すべて</option>
-            <option value='active'>有効</option>
-            <option value='expired'>期限切れ</option>
-            <option value='revoked'>失効済み</option>
+            <option value='all'>{t('apiKeyList.allStatuses')}</option>
+            {statuses.map((status) => (
+              <option key={status} value={status}>
+                {t(`apiKey.statuses.${status}`)}
+              </option>
+            ))}
           </Select>
         </div>
       </FormControlLabel>
@@ -131,14 +143,16 @@ export function ApiKeyListFilterForm({ filter }: { filter: ApiKeyListFilter }) {
 }
 
 export function ApiKeyListCount({ total, shown }: { total: number; shown: number }) {
+  const { t } = useTranslation();
   return (
     <p className={css({ color: 'solid-gray.700' })} role='status'>
-      {total}件中{shown}件を表示
+      {t('apiKeyList.count', { total, shown })}
     </p>
   );
 }
 
 export function RevokeDialogView({ dialog }: { dialog: RevokeDialog }) {
+  const { t } = useTranslation();
   const onCancel =
     dialog.type === 'confirming' || dialog.type === 'failed' ? dialog.onCancel : undefined;
   const { dialogProps, headingProps } = useModalDialog({
@@ -157,14 +171,13 @@ export function RevokeDialogView({ dialog }: { dialog: RevokeDialog }) {
       {dialog.type !== 'closed' && (
         <ModalDialogContent>
           <ModalDialogHeader>
-            <ModalDialogHeading {...headingProps}>APIキーを失効しますか</ModalDialogHeading>
+            <ModalDialogHeading {...headingProps}>
+              {t('apiKeyList.revokeDialog.title')}
+            </ModalDialogHeading>
           </ModalDialogHeader>
           <ModalDialogBody className={stack({ gap: '16' })}>
-            <p>
-              「{dialog.keyName}
-              」を失効すると、このキーを使うリクエストは拒否されます。失効は取り消せません。
-            </p>
-            {dialog.type === 'failed' && <ErrorText>＊{dialog.message}</ErrorText>}
+            <p>{t('apiKeyList.revokeDialog.body', { name: dialog.keyName })}</p>
+            {dialog.type === 'failed' && <ErrorText>{t('apiKeyList.revokeDialog.failed')}</ErrorText>}
           </ModalDialogBody>
           <ModalDialogActions className={flex({ wrap: 'wrap', justify: 'flex-end', gap: '16' })}>
             <Button
@@ -173,7 +186,7 @@ export function RevokeDialogView({ dialog }: { dialog: RevokeDialog }) {
               disabled={dialog.type === 'submitting'}
               onClick={onCancel}
             >
-              キャンセル
+              {t('common.cancel')}
             </Button>
             <Button
               size='md'
@@ -181,7 +194,9 @@ export function RevokeDialogView({ dialog }: { dialog: RevokeDialog }) {
               disabled={dialog.type === 'submitting'}
               onClick={dialog.type === 'submitting' ? undefined : dialog.onConfirm}
             >
-              {dialog.type === 'submitting' ? '失効しています' : '失効する'}
+              {dialog.type === 'submitting'
+                ? t('apiKeyList.revokeDialog.submitting')
+                : t('apiKeyList.revokeDialog.confirm')}
             </Button>
           </ModalDialogActions>
         </ModalDialogContent>

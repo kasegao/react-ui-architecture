@@ -47,10 +47,10 @@ describe('toApiKeyItem', () => {
       id: 'key_1',
       name: '本番バッチ',
       maskedKey: 'dk_live_8f3a…',
-      scopeLabel: '読み取り・書き込み',
+      scope: 'write',
       status: 'active',
       createdAt: '2026/04/01',
-      expiresAt: '無期限',
+      expiresAt: null,
       lastUsedAt: '2026/11/26',
       canRevoke: true,
     });
@@ -59,9 +59,9 @@ describe('toApiKeyItem', () => {
   it('有効でないキーは失効できない', () => {
     const item = toApiKeyItem({ ...baseKey, scope: 'read', revokedAt: '2026-05-01T00:00:00Z' }, now);
     expect(item).toMatchObject({
-      scopeLabel: '読み取りのみ',
+      scope: 'read',
       status: 'revoked',
-      lastUsedAt: '未使用',
+      lastUsedAt: null,
       canRevoke: false,
     });
   });

@@ -19,11 +19,7 @@ export function useApiKeyItems(filter: { keyword: string; status: StatusFilter }
 
   if (query.isPending || (query.isError && query.isFetching)) return { type: 'loading' };
   if (query.isError) {
-    return {
-      type: 'error',
-      message: 'APIキーの一覧を取得できませんでした。',
-      onRetry: () => void query.refetch(),
-    };
+    return { type: 'error', onRetry: () => void query.refetch() };
   }
   if (query.data.length === 0) return { type: 'empty' };
 

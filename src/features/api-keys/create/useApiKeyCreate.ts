@@ -38,7 +38,7 @@ export function useApiKeyCreate(options: {
     type: 'editing',
     values,
     errors: submitAttempted ? validateApiKeyForm(values) : {},
-    submitError: create.isError ? 'APIキーを発行できませんでした。' : null,
+    submitFailed: create.isError,
     onChange: (patch) => setValues((current) => ({ ...current, ...patch })),
     onSubmit: () => {
       setSubmitAttempted(true);

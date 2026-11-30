@@ -14,6 +14,7 @@ export function useRevokeApiKey(): {
 } {
   const queryClient = useQueryClient();
   const [target, setTarget] = useState<RevokeTarget | null>(null);
+  // 完了を通知するキーの名前
   const [notice, setNotice] = useState<string | null>(null);
 
   const revoke = useMutation({
@@ -21,7 +22,7 @@ export function useRevokeApiKey(): {
     onSuccess: async (revoked) => {
       await queryClient.invalidateQueries({ queryKey: apiKeysQueryKey });
       setTarget(null);
-      setNotice(`「${revoked.name}」を失効しました。`);
+      setNotice(revoked.name);
     },
   });
 
@@ -34,15 +35,16 @@ export function useRevokeApiKey(): {
       onConfirm: () => revoke.mutate(target.id),
       onCancel: () => setTarget(null),
     };
-    if (revoke.isError) {
-      return { type: 'failed', message: 'APIキーを失効できませんでした。', ...actions };
-    }
+    if (revoke.isError) return { type: 'failed', ...actions };
     return { type: 'confirming', ...actions };
   })();
 
   return {
     revokeDialog,
-    notice: notice === null ? null : { message: notice, onDismiss: () => setNotice(null) },
+    notice:
+      notice === null
+        ? null
+        : { type: 'revoked', keyName: notice, onDismiss: () => setNotice(null) },
     requestRevoke: (next) => {
       revoke.reset();
       setTarget(next);

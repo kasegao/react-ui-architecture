@@ -28,7 +28,7 @@ describe('useApiKeyCreate', () => {
     expect(editing(result.current)).toMatchObject({
       values: { name: '', scope: 'read', expiry: '90' },
       errors: {},
-      submitError: null,
+      submitFailed: false,
     });
   });
 
@@ -37,7 +37,7 @@ describe('useApiKeyCreate', () => {
     const { result } = renderCreate();
 
     act(() => editing(result.current).onSubmit());
-    expect(editing(result.current).errors).toEqual({ name: '名前を入力してください。' });
+    expect(editing(result.current).errors).toEqual({ name: 'required' });
 
     act(() => editing(result.current).onChange({ name: 'CI' }));
     expect(editing(result.current).errors).toEqual({});
@@ -72,7 +72,7 @@ describe('useApiKeyCreate', () => {
     await waitFor(() =>
       expect(result.current).toMatchObject({
         type: 'editing',
-        submitError: 'APIキーを発行できませんでした。',
+        submitFailed: true,
         values: { name: 'CI' },
       }),
     );
