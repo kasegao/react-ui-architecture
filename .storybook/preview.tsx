@@ -4,7 +4,7 @@ import '../src/app/global.css';
 import { AppLayout } from '../src/app/AppLayout';
 import { I18nProvider } from '../src/i18n';
 import { defaultLocale, isLocale } from '../src/i18n/locale';
-// 画面遷移のビューアー（Storybook Flow）に、Storyの一覧とリンクを渡す
+// Hands the list of stories and their links to the screen-flow viewer (Storybook Flow)
 import '@kasegao/storybook-flow/preview';
 
 const preview: Preview = {
@@ -12,10 +12,10 @@ const preview: Preview = {
     layout: 'fullscreen',
     a11y: { test: 'error' },
   },
-  // ツールバーで表示する言語を切り替える
+  // Switch the display language from the toolbar
   globalTypes: {
     locale: {
-      description: '表示する言語',
+      description: 'Display language',
       toolbar: {
         title: 'Language',
         icon: 'globe',
@@ -28,7 +28,7 @@ const preview: Preview = {
     },
   },
   initialGlobals: { locale: defaultLocale },
-  // 本番と同じレイアウトの中にViewを描画する
+  // Render Views inside the same layout as production
   decorators: [
     (Story, { globals }) => (
       <I18nProvider locale={isLocale(globals.locale) ? globals.locale : defaultLocale}>

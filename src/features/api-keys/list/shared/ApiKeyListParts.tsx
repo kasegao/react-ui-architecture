@@ -33,7 +33,7 @@ import type {
   StatusFilter,
 } from './apiKeyList.types';
 
-/** PC用とSP用のViewが共通で使うUI部品。幅に合わせて折り返す。 */
+/** UI parts shared by the desktop and mobile Views. They wrap to fit the width. */
 
 const statusColors: Record<ApiKeyStatus, ChipLabelColor> = {
   active: 'green',
@@ -160,7 +160,7 @@ export function RevokeDialogView({ dialog }: { dialog: RevokeDialog }) {
     onOpenChange: (open) => {
       if (!open) onCancel?.();
     },
-    // 送信中はEscキーで閉じない
+    // Do not close with Esc while submitting
     onRequestClose: (event) => {
       if (!onCancel) event.preventDefault();
     },

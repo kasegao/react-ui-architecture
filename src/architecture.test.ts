@@ -2,24 +2,24 @@ import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const forbiddenInView: { pattern: RegExp; reason: string }[] = [
-  { pattern: /^@tanstack\//, reason: 'ルーターやデータ取得はPageとHookが担当する' },
-  { pattern: /^msw/, reason: 'ViewはAPIを呼ばない' },
-  { pattern: /\/api\//, reason: 'ViewはAPIを呼ばない' },
-  { pattern: /\/mocks\//, reason: 'ViewはAPIを呼ばない' },
-  { pattern: /\/use[A-Z]\w*$/, reason: 'HookとViewはPageで接続する' },
-  { pattern: /\.logic$/, reason: 'LogicはHookから呼ぶ' },
-  { pattern: /Page$/, reason: 'PageがViewを使う' },
+  { pattern: /^@tanstack\//, reason: 'routing and data fetching belong to Pages and Hooks' },
+  { pattern: /^msw/, reason: 'Views do not call the API' },
+  { pattern: /\/api\//, reason: 'Views do not call the API' },
+  { pattern: /\/mocks\//, reason: 'Views do not call the API' },
+  { pattern: /\/use[A-Z]\w*$/, reason: 'Hooks and Views are connected by the Page' },
+  { pattern: /\.logic$/, reason: 'Logic is called from Hooks' },
+  { pattern: /Page$/, reason: 'Pages use Views, not the other way around' },
 ];
 
-describe('Viewの依存', () => {
-  // 複数のViewが共有するUI部品（*Parts.tsx）にも、Viewと同じルールを適用する
+describe('View dependencies', () => {
+  // UI parts shared by Views (*Parts.tsx) follow the same rules as Views
   const viewFiles = globSync(['src/**/*View.tsx', 'src/**/*Parts.tsx']);
 
-  it('Viewのファイルが見つかる', () => {
+  it('finds View files', () => {
     expect(viewFiles.length).toBeGreaterThan(0);
   });
 
-  it.each(viewFiles)('%s はHook・Logic・API・ルーターをimportしない', (file) => {
+  it.each(viewFiles)('%s does not import Hooks, Logic, the API or the router', (file) => {
     const source = readFileSync(file, 'utf8');
     const imports = [...source.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1] ?? '');
     const violations = imports.flatMap((specifier) =>
@@ -31,8 +31,8 @@ describe('Viewの依存', () => {
   });
 });
 
-describe('文言の依存', () => {
-  // 文言にするのはViewだけ。ViewModel、Logic、Hookは、文言ではなくコードを扱う
+describe('dependencies on text', () => {
+  // Only Views turn things into text. ViewModels, Logic and Hooks deal in codes, not text
   const files = globSync([
     'src/features/**/*ViewModel.ts',
     'src/features/**/*.types.ts',
@@ -40,24 +40,24 @@ describe('文言の依存', () => {
     'src/features/**/use*.ts',
   ]);
 
-  it('ViewModel、Logic、Hookのファイルが見つかる', () => {
+  it('finds ViewModel, Logic and Hook files', () => {
     expect(files.length).toBeGreaterThan(0);
   });
 
-  it.each(files)('%s は辞書と翻訳のライブラリーをimportしない', (file) => {
+  it.each(files)('%s does not import the dictionaries or the translation library', (file) => {
     expect(readFileSync(file, 'utf8')).not.toMatch(
       /from\s+'([^']*\/i18n(\/[^']*)?|i18next|react-i18next)'/,
     );
   });
 });
 
-describe('PC用とSP用の実装の依存', () => {
+describe('dependencies between desktop and mobile', () => {
   const layouts = [
     { name: 'desktop', other: 'mobile' },
     { name: 'mobile', other: 'desktop' },
   ];
 
-  it.each(layouts)('$name/ は $other/ をimportしない', ({ name, other }) => {
+  it.each(layouts)('$name/ does not import $other/', ({ name, other }) => {
     const files = globSync(`src/**/${name}/*.{ts,tsx}`);
     expect(files.length).toBeGreaterThan(0);
 

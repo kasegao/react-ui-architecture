@@ -16,7 +16,7 @@ export function useApiKeyCreate(options: {
 }): ApiKeyCreateViewModel {
   const queryClient = useQueryClient();
   const [values, setValues] = useState(initialFormValues);
-  // 一度送信を試みるまでは入力エラーを表示しない
+  // Do not show validation errors until a submit has been attempted
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
   const create = useMutation({

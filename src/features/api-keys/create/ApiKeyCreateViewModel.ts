@@ -7,7 +7,7 @@ export type ApiKeyFormValues = {
   expiry: ApiKeyFormExpiry;
 };
 
-/** 入力エラーの種類。文言は、Viewが辞書から選ぶ */
+/** Kind of validation error. The View picks the text from the dictionary */
 export type ApiKeyNameError = 'required' | 'too-long';
 
 export type ApiKeyFormErrors = {
@@ -19,7 +19,7 @@ export type ApiKeyCreateViewModel =
       type: 'editing';
       values: ApiKeyFormValues;
       errors: ApiKeyFormErrors;
-      /** 直前の発行が失敗した */
+      /** The last attempt to create failed */
       submitFailed: boolean;
       onChange: (patch: Partial<ApiKeyFormValues>) => void;
       onSubmit: () => void;

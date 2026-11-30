@@ -15,12 +15,12 @@ function renderRevoke() {
 }
 
 function dialog<T extends RevokeDialog['type']>(current: RevokeDialog, type: T) {
-  if (current.type !== type) throw new Error(`revokeDialog.type は ${current.type}`);
+  if (current.type !== type) throw new Error(`revokeDialog.type is ${current.type}`);
   return current as Extract<RevokeDialog, { type: T }>;
 }
 
 describe('useRevokeApiKey', () => {
-  it('確認して実行すると、submittingを経て閉じ、完了を通知する', async () => {
+  it('closes after submitting and reports completion when confirmed', async () => {
     server.use(...createHandlers(seedApiKeys, { delayMs: 50 }));
     const { result } = renderRevoke();
     expect(result.current.revokeDialog).toEqual({ type: 'closed' });
@@ -41,7 +41,7 @@ describe('useRevokeApiKey', () => {
     expect(result.current.notice).toBeNull();
   });
 
-  it('確認をキャンセルすると、失効せずに閉じる', () => {
+  it('closes without revoking when the confirmation is cancelled', () => {
     const { result } = renderRevoke();
 
     act(() => result.current.requestRevoke(target));
@@ -51,7 +51,7 @@ describe('useRevokeApiKey', () => {
     expect(result.current.notice).toBeNull();
   });
 
-  it('失効に失敗するとfailedになり、開き直すとconfirmingへ戻る', async () => {
+  it('becomes failed when revoking fails, and returns to confirming when reopened', async () => {
     const serverError = () => HttpResponse.json({ message: 'error' }, { status: 500 });
     server.use(http.post('/api/api-keys/:id/revoke', serverError));
     const { result } = renderRevoke();

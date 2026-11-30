@@ -7,9 +7,9 @@ type StoryIndex = {
 const desktopViewport = { width: 1280, height: 720 };
 const mobileViewport = { width: 390, height: 844 };
 
-test('各Storyの表示がスクリーンショットと一致する', async ({ page, request }) => {
+test('every story matches its screenshot', async ({ page, request }) => {
   const index = (await (await request.get('/index.json')).json()) as StoryIndex;
-  // play関数を持つStoryは操作後の表示になるため、状態だけを表すStoryを比較する
+  // Stories with a play function end up in a post-interaction state, so only stories that show a state are compared
   const stories = Object.values(index.entries).filter(
     (entry) => entry.type === 'story' && !entry.tags.includes('play-fn'),
   );

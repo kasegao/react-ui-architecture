@@ -7,8 +7,8 @@ export const isLocale = (value: unknown): value is Locale =>
   locales.some((locale) => locale === value);
 
 /**
- * 表示する言語を決める。URLの `lang` を優先し、なければブラウザーの言語設定から選ぶ。
- * どちらにも対応する言語がなければ、英語にする。
+ * Decides the display language. `lang` in the URL wins; otherwise the browser's language settings are used.
+ * Falls back to English when neither gives a supported language.
  */
 export function detectLocale(search: string, languages: readonly string[]): Locale {
   const param = new URLSearchParams(search).get('lang');

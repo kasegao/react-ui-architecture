@@ -10,7 +10,7 @@ import { useApiKeyListDesktop } from './useApiKeyListDesktop';
 
 function ready(viewModel: ApiKeyListDesktopViewModel) {
   if (viewModel.content.type !== 'ready') {
-    throw new Error(`content.type は ${viewModel.content.type}`);
+    throw new Error(`content.type is ${viewModel.content.type}`);
   }
   return viewModel.content;
 }
@@ -25,7 +25,7 @@ async function renderReadyList() {
 }
 
 describe('useApiKeyListDesktop', () => {
-  it('キーワードと状態で行を絞り込み、絞り込み前の件数を保つ', async () => {
+  it('filters rows by keyword and status, and keeps the count before filtering', async () => {
     server.use(...createHandlers(seedApiKeys));
     const { result } = await renderReadyList();
     expect(ready(result.current).rows).toHaveLength(5);
@@ -38,13 +38,13 @@ describe('useApiKeyListDesktop', () => {
     expect(ready(result.current).filter).toMatchObject({ keyword: 'バッチ', status: 'active' });
   });
 
-  it('行を指定して失効すると、一覧を表示したまま行と通知に反映する', async () => {
+  it('revokes a row and reflects it in the row and the notice without leaving the list', async () => {
     server.use(...createHandlers(seedApiKeys));
     const { result } = await renderReadyList();
 
     act(() => ready(result.current).onRevoke('key_1'));
     const { revokeDialog } = result.current;
-    if (revokeDialog.type !== 'confirming') throw new Error(`type は ${revokeDialog.type}`);
+    if (revokeDialog.type !== 'confirming') throw new Error(`type is ${revokeDialog.type}`);
     expect(revokeDialog.keyName).toBe('本番バッチ');
 
     act(() => revokeDialog.onConfirm());

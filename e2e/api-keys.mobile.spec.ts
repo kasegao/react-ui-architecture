@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-test('SPでは一覧から詳細へ進み、詳細で失効できる', async ({ page }) => {
+test('on mobile, moves from the list to the detail and revokes there', async ({ page }) => {
   await page.goto('/api-keys');
 
-  // SPの一覧は表ではなく、失効ボタンもない
+  // The mobile list is not a table and has no revoke button
   await expect(page.getByRole('listitem')).toHaveCount(5);
   await expect(page.getByRole('table')).toHaveCount(0);
 
@@ -24,19 +24,19 @@ test('SPでは一覧から詳細へ進み、詳細で失効できる', async ({ 
   await expect(page.getByRole('listitem')).toHaveCount(5);
 });
 
-test('幅を変えて画面構成が切り替わっても、絞り込みの条件と表示中のキーを保つ', async ({ page }) => {
+test('keeps the filter and the key being shown when the width changes the layout', async ({ page }) => {
   await page.goto('/api-keys');
   await page.getByLabel('状態').selectOption('active');
   await expect(page.getByRole('listitem')).toHaveCount(3);
   await page.getByRole('button', { name: /^CI/ }).click();
   await expect(page.getByRole('heading', { name: 'CI', level: 1 })).toBeVisible();
 
-  // PCの幅では、絞り込みの条件を保ったまま表になる
+  // At desktop width it becomes a table, with the filter kept
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(page.getByRole('row')).toHaveCount(4);
   await expect(page.getByLabel('状態')).toHaveValue('active');
 
-  // SPの幅へ戻すと、表示していたキーの詳細に戻る
+  // Back at mobile width, it returns to the detail of the key that was shown
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('heading', { name: 'CI', level: 1 })).toBeVisible();
 });

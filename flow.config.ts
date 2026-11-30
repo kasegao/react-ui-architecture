@@ -9,7 +9,7 @@ export default defineConfig({
     return {
       screen: story.title.replace(/^Pages\//, '').replace(/\/(Desktop|Mobile)$/, ''),
       variant: story.name.replace(/ \(mobile width\)$/, ''),
-      // play関数を持つStoryは、Viewのテスト用
+      // Stories with a play function are tests of the View
       hidden: story.tags.includes('play-fn'),
       facet: mobile ? 'Mobile' : 'Desktop',
       frame: mobile ? MOBILE_FRAME : undefined,

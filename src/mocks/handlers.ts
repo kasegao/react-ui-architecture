@@ -4,7 +4,7 @@ import type { ApiKey, CreateApiKeyRequest, CreateApiKeyResponse } from '../api/t
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** APIキーをメモリー上に保持するモックAPI。呼び出すたびに独立した状態を持つ。 */
+/** A mock API that keeps API keys in memory. Each call creates independent state. */
 export function createHandlers(seed: ApiKey[] = [], options: { delayMs?: number } = {}) {
   let apiKeys = structuredClone(seed);
   let sequence = seed.length;

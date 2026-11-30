@@ -1,45 +1,45 @@
 # AGENTS.md
 
-Viewを先に実装してStorybookでレビューする開発の進め方を検証するサンプルです。題材は、APIキーを管理するコンソールです。
+A sample that shows how applying MVVM strictly lets Storybook serve as the wireframe: Views are implemented first and reviewed in Storybook. The subject is a console for managing API keys.
 
-このファイルは目次です。詳しい内容は、下の表から必要な資料だけを読みます。
+This file is a table of contents. Read only the documents you need from the table below.
 
-## 資料の場所
+## Where to look
 
-| 知りたいこと | 資料 |
+| Topic | Document |
 | --- | --- |
-| 画面の5つの役割、依存のルール、ディレクトリー構成 | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| 画面を追加・変更する手順、工程ごとの変更ファイルと完了の条件、Story間のリンクの書き方 | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
-| テストの種類、対象、コマンド | [docs/TESTING.md](docs/TESTING.md) |
-| スタイルとフォントの扱い | [docs/FRONTEND.md](docs/FRONTEND.md) |
-| ViewModelの型の書き方 | [docs/design-docs/viewmodel-states.md](docs/design-docs/viewmodel-states.md) |
-| PCとSPで画面を分ける基準 | [docs/design-docs/adaptive-layout.md](docs/design-docs/adaptive-layout.md) |
-| 文言と多言語対応の扱い | [docs/design-docs/i18n.md](docs/design-docs/i18n.md) |
-| このサンプルで検証したいこと | [docs/design-docs/core-beliefs.md](docs/design-docs/core-beliefs.md) |
-| 起動方法 | [README.md](README.md) |
+| The five roles of a screen, dependency rules, directory layout | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| How to add or change a screen, files and completion criteria per step, links between stories | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| Kinds of tests, what they cover, commands | [docs/TESTING.md](docs/TESTING.md) |
+| Styles and fonts | [docs/FRONTEND.md](docs/FRONTEND.md) |
+| How to write ViewModel types | [docs/design-docs/viewmodel-states.md](docs/design-docs/viewmodel-states.md) |
+| When to split a screen between desktop and mobile | [docs/design-docs/adaptive-layout.md](docs/design-docs/adaptive-layout.md) |
+| Text and internationalization | [docs/design-docs/i18n.md](docs/design-docs/i18n.md) |
+| What this sample sets out to verify | [docs/design-docs/core-beliefs.md](docs/design-docs/core-beliefs.md) |
+| How to run it | [README.md](README.md) |
 
-## 必ず守るルール
+## Rules
 
-- 画面は `XxxViewModel.ts`、`XxxView.tsx`、`xxx.logic.ts`、`useXxx.ts`、`XxxPage.tsx` に分けます。
-- 画面を追加・変更するときは、ViewModelの型を先に変えます。
-- `*View.tsx` と `*Parts.tsx` は、ViewModel、`@kasegao/dads-ui`、同じ画面の `*Parts.tsx`、`react-i18next` の `useTranslation` だけに依存させます。Hook、Logic、APIクライアント、ルーターをimportしません。
-- PCとSPで操作の流れが違う画面は `desktop/`、`mobile/`、`shared/` に分けます。`desktop/` と `mobile/` は互いをimportしません。操作の流れが同じ画面は分けません。
-- 画面構成は、Pageが `useViewportLayout` で選びます。切り替えの前後で保つ状態は、PageかURLに置きます。
-- 画面の文言は `src/i18n/locales/` のJSONに置き、Viewが `useTranslation()` で引きます。ViewModel、Logic、Hookは、文言ではなくコードや値を扱います。文言を足すときは、`ja.json` と `en.json` の両方に足します。
-- スタイルは、Viewと同じファイルにトークン名で書きます。トークンにない値は `'[40rem]'` のように角括弧で囲みます。CSSファイルは追加しません。
-- ViewModelの状態を増やしたら、対応するStoryを追加します。Storyのタイトルと名前は英語で書きます。SPの幅で確認するStoryには、`mobile` タグと `globals.viewport` を付けます。
-- 状態だけを表すStoryでは、表示するStoryが変わる操作のコールバックに `@kasegao/storybook-flow/link` の `linkTo` で遷移先を指定します。そのStoryの表示で押せない操作と、名前が「Interact: 」で始まるStoryには `fn()` を渡します。
-- パッケージのバージョンは完全指定にします。
+- A screen is split into `XxxViewModel.ts`, `XxxView.tsx`, `xxx.logic.ts`, `useXxx.ts` and `XxxPage.tsx`.
+- When adding or changing a screen, change the ViewModel types first.
+- `*View.tsx` and `*Parts.tsx` depend only on the ViewModel, `@kasegao/dads-ui`, `*Parts.tsx` of the same screen, and `useTranslation` from `react-i18next`. They do not import Hooks, Logic, the API client or the router.
+- Screens whose flow differs between desktop and mobile are split into `desktop/`, `mobile/` and `shared/`. `desktop/` and `mobile/` do not import each other. Screens with the same flow are not split.
+- The Page picks the layout with `useViewportLayout`. State that must survive a switch lives in the Page or in the URL.
+- Text on the screen lives in the JSON files under `src/i18n/locales/`, and Views look it up with `useTranslation()`. ViewModels, Logic and Hooks deal in codes and values, not text. When adding text, add it to both `ja.json` and `en.json`.
+- Styles are written in the same file as the View, using token names. Values outside the tokens are wrapped in brackets, like `'[40rem]'`. Do not add CSS files.
+- When a ViewModel state is added, add the matching story. Story titles and names are written in English. Stories to be checked at mobile width get the `mobile` tag and `globals.viewport`.
+- In stories that only show a state, callbacks that change the story being shown get a target from `linkTo` of `@kasegao/storybook-flow/link`. Actions that cannot be triggered in that story, and stories whose name starts with "Interact: ", get `fn()`.
+- Dependency versions are pinned exactly.
 
-## 変更後に実行するコマンド
+## Commands to run after a change
 
-- 常に: `pnpm typecheck` と `pnpm test`
-- Viewの表示を変えたとき: `pnpm test:vrt`
-- 画面をまたぐ動作を変えたとき: `pnpm test:e2e`
+- Always: `pnpm typecheck` and `pnpm test`
+- When the appearance of a View changes: `pnpm test:vrt`
+- When behavior across screens changes: `pnpm test:e2e`
 
-## ドキュメントの保守
+## Keeping the documentation up to date
 
-- 設計やルールを変えたら、同じ変更の中で該当する資料を直します。リポジトリーにない決定は、次の作業者には見えません。
-- このファイルには詳細を書きません。資料を足したら、上の表に1行足します。100行を超えないようにします。
-- 文書で守りきれないルールは、`src/architecture.test.ts` のようなテストにします。
-- 相対リンクの切れと、このファイルの行数は `src/docs.test.ts` が検査します。
+- When a design or rule changes, update the matching document in the same change. A decision that is not in the repository is invisible to the next person.
+- Do not put details in this file. When a document is added, add a row to the table above. Keep it within 100 lines.
+- Turn rules that documents cannot enforce into tests, like `src/architecture.test.ts`.
+- `src/docs.test.ts` checks for broken relative links and the length of this file.

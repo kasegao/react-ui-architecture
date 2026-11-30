@@ -1,86 +1,86 @@
-# アーキテクチャ
+# Architecture
 
-コードの構成と依存のルールをまとめた地図です。判断の理由は [docs/design-docs/](docs/design-docs/index.md) にあります。
+A map of the code layout and the dependency rules. The reasons behind the decisions are in [docs/design-docs/](docs/design-docs/index.md).
 
-## 画面の5つの役割
+## The five roles of a screen
 
-画面を次の5つに分けます。ViewとHookは互いを参照せず、どちらもViewModelの型だけに依存します。
+A screen is split into the five roles below. The View and the Hook never refer to each other; both depend only on the ViewModel type.
 
-| 役割 | ファイル | 担当 | 依存してよいもの |
+| Role | File | Responsibility | May depend on |
 | --- | --- | --- | --- |
-| ViewModel | `XxxViewModel.ts` | Viewが必要とする状態と操作の型 | なし |
-| View | `XxxView.tsx` | ViewModelをPropsとして受け取り、UIを描画する | ViewModel、デザインシステム、共有のUI部品（`XxxParts.tsx`）、`react-i18next` の `useTranslation` |
-| Logic | `xxx.logic.ts` | Reactに依存しない純粋関数 | ViewModel、APIの型 |
-| Hook | `useXxx.ts` | データ取得、状態管理、副作用。ViewModelを組み立てる | ViewModel、Logic、APIクライアント |
-| Page | `XxxPage.tsx` | HookとViewを接続する。ルーターを使う | Hook、View、ルーター |
+| ViewModel | `XxxViewModel.ts` | Types of the state and actions the View needs | Nothing |
+| View | `XxxView.tsx` | Takes the ViewModel as props and renders the UI | ViewModel, the design system, shared UI parts (`XxxParts.tsx`), `useTranslation` from `react-i18next` |
+| Logic | `xxx.logic.ts` | Pure functions that do not depend on React | ViewModel, API types |
+| Hook | `useXxx.ts` | Data fetching, state management, side effects. Assembles the ViewModel | ViewModel, Logic, the API client |
+| Page | `XxxPage.tsx` | Connects the Hook and the View. Uses the router | Hook, View, the router |
 
-ViewModelの型の書き方は [docs/design-docs/viewmodel-states.md](docs/design-docs/viewmodel-states.md) にあります。
+How to write ViewModel types is described in [docs/design-docs/viewmodel-states.md](docs/design-docs/viewmodel-states.md).
 
-## 抽象化を増やさないために決めたこと
+## Decisions that keep abstractions down
 
-- ViewのPropsはViewModelそのものです。Pageは`<XxxView {...viewModel} />`と書くだけで、変換する層を挟みません。
-- ViewModelは型だけで、クラスやファクトリーを持ちません。
-- 状態とチップの色の対応など、見た目だけに関わる対応表はViewに置きます。Logicに置くのは、日付の整形、状態の判定、絞り込み、入力の検証など、表示する内容を決める処理です。
-- Hookはルーターを使いません。画面遷移は、Pageがコールバックとして渡します。Hookのテストにルーターの準備が要らなくなります。
-- 画面の文言は、Viewが `useTranslation()` で辞書から引きます。ViewModel、Logic、Hookは、文言ではなくコードや値を扱います。理由は [docs/design-docs/i18n.md](docs/design-docs/i18n.md) にあります。
-- Viewがデザインシステムのフック（`useModalDialog`、`useId`）を使うことは認めています。禁止するのは、アプリケーション固有の状態と外部への依存です。
+- The props of a View are the ViewModel itself. A Page only writes `<XxxView {...viewModel} />`; there is no mapping layer in between.
+- A ViewModel is only a type. It has no class and no factory.
+- Mappings that only concern appearance, such as the color of a chip for each status, live in the View. Logic holds what decides the content to show: formatting dates, deriving a status, filtering, validating input.
+- Hooks do not use the router. Navigation is passed in by the Page as callbacks, so Hook tests need no router setup.
+- Text on the screen is looked up by the View with `useTranslation()`. ViewModels, Logic and Hooks deal in codes and values, not text. The reasons are in [docs/design-docs/i18n.md](docs/design-docs/i18n.md).
+- Views may use hooks of the design system (`useModalDialog`, `useId`). What is forbidden is application state and dependencies on the outside world.
 
-## PCとSPで画面構成が違う画面
+## Screens whose layout differs between desktop and mobile
 
-操作の流れが違う画面は、`desktop/` と `mobile/` にViewModel、View、Hookを分け、共有する型、Logic、Hook、UI部品（`XxxParts.tsx`）を `shared/` に置きます。`desktop/` と `mobile/` は互いをimportしません。操作の流れが同じ画面は分けません。
+When the flow of interaction differs, the ViewModel, View and Hook are split into `desktop/` and `mobile/`, and the shared types, Logic, Hooks and UI parts (`XxxParts.tsx`) go into `shared/`. `desktop/` and `mobile/` do not import each other. Screens with the same flow are not split.
 
-画面構成は、Pageが `useViewportLayout` で選びます。切り替えの前後で保つ状態は、PageかURLに置きます。
+The Page picks the layout with `useViewportLayout`. State that must survive a switch lives in the Page or in the URL.
 
-分ける基準と一覧画面での適用は [docs/design-docs/adaptive-layout.md](docs/design-docs/adaptive-layout.md) にあります。
+The criteria for splitting, and how they apply to the list screen, are in [docs/design-docs/adaptive-layout.md](docs/design-docs/adaptive-layout.md).
 
-## ディレクトリー構成
+## Directory layout
 
 ```
 src/
-  api/                 APIの型とクライアント
-  mocks/               MSWのハンドラーと初期データ
-  app/                 共通レイアウト、画面構成の判定
-  i18n/                日本語と英語の辞書、i18nextの初期化、表示する言語の判定
+  api/                 API types and client
+  mocks/               MSW handlers and initial data
+  app/                 Shared layout, layout detection
+  i18n/                Japanese and English dictionaries, i18next setup, language detection
   features/api-keys/
-    list/              一覧と失効
-      ApiKeyListPage.tsx   Viewportの幅でPC用かSP用を選ぶ
-      shared/              PC用とSP用が共有するもの
+    list/              Listing and revoking
+      ApiKeyListPage.tsx   Picks desktop or mobile by viewport width
+      shared/              Shared by desktop and mobile
         apiKeyList.types.ts
         apiKeyList.logic.ts
-        useApiKeyItems.ts    取得と絞り込み
-        useRevokeApiKey.ts   失効の確認、実行、完了通知
-        useApiKeyFilter.ts   絞り込みの条件
-        ApiKeyListParts.tsx  共有のUI部品
-      desktop/             PC用
+        useApiKeyItems.ts    Fetching and filtering
+        useRevokeApiKey.ts   Confirmation, execution and completion notice of a revoke
+        useApiKeyFilter.ts   Filter state
+        ApiKeyListParts.tsx  Shared UI parts
+      desktop/             Desktop
         ApiKeyListDesktopViewModel.ts
         ApiKeyListDesktopView.tsx
         ApiKeyListDesktopView.stories.tsx
         useApiKeyListDesktop.ts
-      mobile/              SP用（構成はdesktopと同じ）
-    create/            発行。PCとSPで共通
+      mobile/              Mobile (same structure as desktop)
+    create/            Creating. Shared by desktop and mobile
       ApiKeyCreateViewModel.ts
       ApiKeyCreateView.tsx
       ApiKeyCreateView.stories.tsx
       apiKeyCreate.logic.ts
       useApiKeyCreate.ts
       ApiKeyCreatePage.tsx
-  architecture.test.ts Viewの依存ルールを検査するテスト
+  architecture.test.ts Checks the dependency rules
   router.tsx
-e2e/                   PlaywrightのE2Eテスト
-vrt/                   Storyのスクリーンショット比較
-flow.config.ts         Storybook Flowの設定
+e2e/                   Playwright E2E tests
+vrt/                   Screenshot comparison of stories
+flow.config.ts         Storybook Flow configuration
 ```
 
-## 機械的に検査しているルール
+## Rules checked mechanically
 
-| ルール | 検査 |
+| Rule | Check |
 | --- | --- |
-| `*View.tsx` と `*Parts.tsx` は、Hook、Logic、APIクライアント、ルーターをimportしない | `src/architecture.test.ts` |
-| `desktop/` と `mobile/` は互いをimportしない | `src/architecture.test.ts` |
-| ViewModel、Logic、Hookは、辞書と翻訳のライブラリーをimportしない | `src/architecture.test.ts` |
-| 日本語と英語の辞書は、同じキーと同じ埋め込みの値を持つ | `src/i18n/locales.test.ts` |
-| `t()` のキーが辞書にある | `src/i18n/i18next.d.ts`（`pnpm typecheck`） |
-| スタイルの値はトークン名で指定する | `panda.config.ts` の `strictTokens` と `strictPropertyValues`（`pnpm typecheck`） |
-| ドキュメント内の相対リンクが実在するファイルを指す。`AGENTS.md` は100行以内 | `src/docs.test.ts` |
+| `*View.tsx` and `*Parts.tsx` do not import Hooks, Logic, the API client or the router | `src/architecture.test.ts` |
+| `desktop/` and `mobile/` do not import each other | `src/architecture.test.ts` |
+| ViewModels, Logic and Hooks do not import the dictionaries or the translation library | `src/architecture.test.ts` |
+| The Japanese and English dictionaries have the same keys and the same interpolated values | `src/i18n/locales.test.ts` |
+| The keys passed to `t()` exist in the dictionary | `src/i18n/i18next.d.ts` (`pnpm typecheck`) |
+| Style values are given as token names | `strictTokens` and `strictPropertyValues` in `panda.config.ts` (`pnpm typecheck`) |
+| Relative links in the documentation point to existing files. `AGENTS.md` stays within 100 lines | `src/docs.test.ts` |
 
-`src/*.test.ts` は `pnpm test:unit` に含まれます。
+`src/*.test.ts` are part of `pnpm test:unit`.

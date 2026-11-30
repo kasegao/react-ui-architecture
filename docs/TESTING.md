@@ -1,27 +1,29 @@
-# テスト方法
+# Testing
 
-役割ごとに、テストの方法を分けています。
+Each role is tested in its own way.
 
-| 対象 | 方法 | コマンド |
+| Target | How | Command |
 | --- | --- | --- |
-| Logic | Vitestで純粋関数をテストする | `pnpm test:unit` |
-| Hook | Vitestで`renderHook`を使い、状態遷移をテストする。APIはMSWで代替する | `pnpm test:unit` |
-| View | Storybookの各Storyを実ブラウザーで描画し、`play`関数とアクセシビリティ検査を実行する | `pnpm test:storybook` |
-| View | 各Storyのスクリーンショットを基準画像と比較する | `pnpm test:vrt` |
-| アプリ全体 | Playwrightで、MSWを使って動くアプリを操作する | `pnpm test:e2e` |
+| Logic | Pure functions tested with Vitest | `pnpm test:unit` |
+| Hook | State transitions tested with Vitest and `renderHook`. MSW stands in for the API | `pnpm test:unit` |
+| View | Each story is rendered in a real browser, running its `play` function and the accessibility check | `pnpm test:storybook` |
+| View | A screenshot of each story is compared with a baseline image | `pnpm test:vrt` |
+| The whole app | Playwright drives the app running on MSW | `pnpm test:e2e` |
 
-`pnpm test`は、`test:unit`と`test:storybook`をまとめて実行します。`pnpm typecheck`で型を検査できます。
+`pnpm test` runs both `test:unit` and `test:storybook`. `pnpm typecheck` checks the types.
 
-`shared/`のHookは、PC用かSP用かに関係なく、単独でテストします。`useApiKeyListDesktop`と`useApiKeyListMobile`のテストでは、それぞれのViewModelに固有の遷移を確かめます。SP用であれば、キーを選ぶと`screen.type`が`detail`になることなどです。
+Hooks in `shared/` are tested on their own, regardless of desktop or mobile. The tests of `useApiKeyListDesktop` and `useApiKeyListMobile` cover the transitions specific to each ViewModel; for mobile, for example, that selecting a key turns `screen.type` into `detail`.
 
-Hookのテストは、ViewModelの値だけを検証します。例えば失効の操作では、`revokeDialog.type`が`confirming`、`submitting`、`closed`の順に変わり、行の状態が`revoked`になることを確かめます。DOMを描画しないため、Viewの変更の影響を受けません。
+Hook tests verify only ViewModel values. For revoking, for example, they check that `revokeDialog.type` goes through `confirming`, `submitting` and `closed`, and that the status of the row becomes `revoked`. No DOM is rendered, so changes to a View do not affect them.
 
-Viewのテストでは、Storyに渡したコールバックが、操作に応じて正しい引数で呼ばれることを確かめます。操作を伴うStoryは、名前を「Interact: 」で始めています。状態だけを表すStoryには、ほかのStoryへ移動する`linkTo`をコールバックとして渡しています。操作を伴うStoryでは、これを`fn()`に差し替えます。
+View tests check that the callbacks passed to a story are called with the right arguments. Stories that involve interaction have names starting with "Interact: ". Stories that only show a state get `linkTo` callbacks that move to other stories; interaction stories replace them with `fn()`.
 
-スクリーンショットの比較は、`play`関数を持たないStoryを対象にします。`mobile`タグを付けたStoryは幅390px、それ以外のStoryは幅1280pxで描画します。基準画像は`vrt/__screenshots__/`にあります。macOSで生成したため、ほかのOSではフォントの描画の違いで差分が出ます。意図した変更で表示が変わったときや、別のOSで使い始めるときは、`pnpm test:vrt:update`で基準画像を更新します。
+The View tests, the screenshot comparison and the E2E tests all run with the screens in Japanese.
 
-E2Eテストは、PCの幅で実行する`desktop`と、SPの幅で実行する`mobile`の2つのプロジェクトに分けています。ファイル名が`.mobile.spec.ts`で終わるテストを`mobile`で実行します。幅を変えたときに絞り込みの条件と表示中のキーが保たれることも、ここで確かめます。
+The screenshot comparison covers stories without a `play` function. Stories with the `mobile` tag are rendered 390px wide, the others 1280px wide. The baseline images are in `vrt/__screenshots__/`. They were generated on macOS, so other operating systems show differences from font rendering. When an intended change alters the appearance, or when starting to use another OS, update the baselines with `pnpm test:vrt:update`.
 
-`src/architecture.test.ts`は、`*View.tsx`と`*Parts.tsx`がHook、Logic、APIクライアント、ルーターをimportしていないことを検査します。`desktop/`と`mobile/`が互いをimportしていないことも検査します。`pnpm test:unit`に含まれます。
+The E2E tests are split into two projects: `desktop`, which runs at desktop width, and `mobile`, which runs at mobile width. Tests whose file name ends in `.mobile.spec.ts` run in `mobile`. They also check that the filter and the key being shown survive a change of width.
 
-`src/storyLinks.test.ts`は、Storyに書いた`linkTo`の遷移先があることを検査します。`linkTo`は遷移先のStoryがなくてもエラーにならないため、タイトルやStory名を変えたときのリンク切れをこのテストで検出します。これも`pnpm test:unit`に含まれます。
+`src/architecture.test.ts` checks that `*View.tsx` and `*Parts.tsx` do not import Hooks, Logic, the API client or the router, and that `desktop/` and `mobile/` do not import each other. It is part of `pnpm test:unit`.
+
+`src/storyLinks.test.ts` checks that the targets of `linkTo` in stories exist. `linkTo` does not fail when the target story is missing, so this test is what catches links broken by renaming a title or a story. It is also part of `pnpm test:unit`.

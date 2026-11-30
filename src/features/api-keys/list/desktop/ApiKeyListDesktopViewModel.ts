@@ -13,15 +13,15 @@ export type ApiKeyListDesktopContent =
   | {
       type: 'ready';
       filter: ApiKeyListFilter;
-      /** 絞り込み後の行 */
+      /** Rows after filtering */
       rows: ApiKeyItem[];
-      /** 絞り込み前の件数 */
+      /** Number of keys before filtering */
       totalCount: number;
-      /** 表の行から、確認ダイアログを開く */
+      /** Opens the confirmation dialog from a table row */
       onRevoke: (id: string) => void;
     };
 
-/** PC: すべての項目を表に並べ、一覧を表示したまま行ごとに失効する。 */
+/** Desktop: every field is laid out in a table, and keys are revoked per row without leaving the list. */
 export type ApiKeyListDesktopViewModel = {
   content: ApiKeyListDesktopContent;
   revokeDialog: RevokeDialog;

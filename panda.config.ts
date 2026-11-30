@@ -1,12 +1,12 @@
 import { defineConfig } from '@pandacss/dev';
 
 export default defineConfig({
-  // トークン、プリセット、コンポーネントのスタイルを @kasegao/dads-ui から取り込む
+  // Take tokens, presets and component styles from @kasegao/dads-ui
   designSystem: '@kasegao/dads-ui',
   preflight: true,
   include: ['./src/**/*.{ts,tsx}', './.storybook/**/*.{ts,tsx}'],
   outdir: 'styled-system',
-  // トークンにない値とCSSにない値を型エラーにする。生の値は '[40rem]' のように角括弧で囲む
+  // Make values outside the tokens and invalid CSS values type errors. Wrap raw values in brackets, like '[40rem]'
   strictTokens: true,
   strictPropertyValues: true,
 });

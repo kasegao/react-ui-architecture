@@ -13,22 +13,22 @@ export type ApiKeyListMobileScreen =
   | {
       type: 'list';
       filter: ApiKeyListFilter;
-      /** 絞り込み後のキー */
+      /** Keys after filtering */
       items: ApiKeyItem[];
-      /** 絞り込み前の件数 */
+      /** Number of keys before filtering */
       totalCount: number;
-      /** キーを選び、詳細へ進む */
+      /** Selects a key and moves to its detail */
       onOpen: (id: string) => void;
     }
   | {
       type: 'detail';
       item: ApiKeyItem;
       onBack: () => void;
-      /** 表示中のキーの確認ダイアログを開く */
+      /** Opens the confirmation dialog for the key being shown */
       onRevoke: () => void;
     };
 
-/** SP: 一覧には名前、キー、状態だけを並べ、詳細へ進んでから失効する。 */
+/** Mobile: the list shows only the name, key and status, and keys are revoked from the detail. */
 export type ApiKeyListMobileViewModel = {
   screen: ApiKeyListMobileScreen;
   revokeDialog: RevokeDialog;
