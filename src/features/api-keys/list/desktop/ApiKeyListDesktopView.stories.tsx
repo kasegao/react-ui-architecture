@@ -59,8 +59,8 @@ const onRetry = fn();
 const onConfirm = fn();
 const onCancel = fn();
 
-// 状態だけを表すStoryでは、操作の結果として表示されるStoryへ移動する。
-// 送信中のような途中の状態は経由しない
+// Stories that only show a state navigate to the story that results from the interaction.
+// They skip intermediate states such as submitting
 const toList = linkTo('Pages/API keys/Desktop', 'List');
 const toRevokeConfirming = linkTo('Pages/API keys/Desktop', 'Confirm revoke');
 const toRevoked = linkTo('Pages/API keys/Desktop', 'Revoked');
@@ -76,8 +76,8 @@ const ready = (patch: Partial<Extract<ApiKeyListDesktopContent, { type: 'ready' 
     ...patch,
   }) satisfies ApiKeyListDesktopContent;
 
-// ダイアログを開いている間は、後ろにある一覧を操作できない。
-// 押せない操作にリンクを渡すと、画面遷移のビューアーに矢印が出る
+// While the dialog is open, the list behind it cannot be operated.
+// A link on an action that cannot be triggered would show up as an arrow in the screen-flow viewer
 const behindDialog = { content: ready({ onRevoke }), onCreate };
 
 const meta = {
@@ -102,7 +102,7 @@ export const NoMatch: Story = {
     content: ready({
       filter: { keyword: 'unknown', status: 'active', onKeywordChange, onStatusChange },
       rows: [],
-      // 行がないので、失効のボタンも表示されない
+      // There are no rows, so no revoke button is rendered either
       onRevoke,
     }),
   },
@@ -173,7 +173,7 @@ export const InteractReady: Story = {
   args: { content: ready({ onRevoke }), onCreate },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getAllByRole('row')).toHaveLength(rows.length + 1);
-    // 有効なキーにだけ失効ボタンがある
+    // Only active keys have a revoke button
     await expect(canvas.getAllByRole('button', { name: /を失効$/ })).toHaveLength(2);
 
     await userEvent.click(canvas.getByRole('button', { name: 'dashboardを失効' }));

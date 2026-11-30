@@ -17,32 +17,32 @@ const baseKey: ApiKey = {
 };
 
 describe('getApiKeyStatus', () => {
-  it('期限がなく失効もしていなければactive', () => {
+  it('is active when it has no expiry and is not revoked', () => {
     expect(getApiKeyStatus(baseKey, now)).toBe('active');
   });
 
-  it('期限が現在より後ならactive', () => {
+  it('is active when the expiry is in the future', () => {
     expect(getApiKeyStatus({ ...baseKey, expiresAt: '2026-11-27T00:00:01Z' }, now)).toBe('active');
   });
 
-  it('期限が現在以前ならexpired', () => {
+  it('is expired when the expiry is now or in the past', () => {
     expect(getApiKeyStatus({ ...baseKey, expiresAt: '2026-11-27T00:00:00Z' }, now)).toBe('expired');
   });
 
-  it('失効済みなら、期限切れでもrevoked', () => {
+  it('is revoked even if it has also expired', () => {
     const key = { ...baseKey, expiresAt: '2026-01-01T00:00:00Z', revokedAt: '2026-02-01T00:00:00Z' };
     expect(getApiKeyStatus(key, now)).toBe('revoked');
   });
 });
 
 describe('formatDate', () => {
-  it('日本時間の日付にする', () => {
+  it('formats the date in Japan time', () => {
     expect(formatDate('2026-03-31T15:00:00Z')).toBe('2026/04/01');
   });
 });
 
 describe('toApiKeyItem', () => {
-  it('有効なキーを表示用の値にする', () => {
+  it('turns an active key into display values', () => {
     expect(toApiKeyItem({ ...baseKey, lastUsedAt: '2026-11-26T03:12:00Z' }, now)).toEqual({
       id: 'key_1',
       name: '本番バッチ',
@@ -56,7 +56,7 @@ describe('toApiKeyItem', () => {
     });
   });
 
-  it('有効でないキーは失効できない', () => {
+  it('does not allow revoking a key that is not active', () => {
     const item = toApiKeyItem({ ...baseKey, scope: 'read', revokedAt: '2026-05-01T00:00:00Z' }, now);
     expect(item).toMatchObject({
       scope: 'read',
@@ -76,19 +76,19 @@ describe('filterApiKeyItems', () => {
   ];
   const ids = (result: ApiKeyItem[]) => result.map((r) => r.id);
 
-  it('条件がなければすべて返す', () => {
+  it('returns everything when there is no filter', () => {
     expect(ids(filterApiKeyItems(items, { keyword: '', status: 'all' }))).toEqual(['a', 'b', 'c']);
   });
 
-  it('名前の部分一致で絞り込む', () => {
+  it('filters by a partial match on the name', () => {
     expect(ids(filterApiKeyItems(items, { keyword: 'バッチ', status: 'all' }))).toEqual(['a', 'c']);
   });
 
-  it('キーは大文字と小文字を区別せず、前後の空白を無視して絞り込む', () => {
+  it('filters by key case-insensitively, ignoring surrounding whitespace', () => {
     expect(ids(filterApiKeyItems(items, { keyword: ' DK_TEST ', status: 'all' }))).toEqual(['b']);
   });
 
-  it('キーワードと状態の両方に一致する行を返す', () => {
+  it('returns rows that match both the keyword and the status', () => {
     expect(ids(filterApiKeyItems(items, { keyword: 'バッチ', status: 'revoked' }))).toEqual(['c']);
   });
 });

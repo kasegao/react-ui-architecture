@@ -7,18 +7,18 @@ import {
 } from './apiKeyCreate.logic';
 
 describe('validateApiKeyForm', () => {
-  it('名前が空白だけならエラー', () => {
+  it('is an error when the name is only whitespace', () => {
     expect(validateApiKeyForm({ ...initialFormValues, name: '  ' })).toEqual({
       name: 'required',
     });
   });
 
-  it('名前が40文字ならエラーなし', () => {
+  it('has no error when the name is 40 characters', () => {
     const errors = validateApiKeyForm({ ...initialFormValues, name: 'あ'.repeat(40) });
     expect(hasErrors(errors)).toBe(false);
   });
 
-  it('名前が41文字ならエラー', () => {
+  it('is an error when the name is 41 characters', () => {
     expect(validateApiKeyForm({ ...initialFormValues, name: 'あ'.repeat(41) })).toEqual({
       name: 'too-long',
     });
@@ -26,7 +26,7 @@ describe('validateApiKeyForm', () => {
 });
 
 describe('toCreateRequest', () => {
-  it('名前の前後の空白を除き、有効期限を日数にする', () => {
+  it('trims the name and turns the expiry into days', () => {
     expect(toCreateRequest({ name: ' CI ', scope: 'write', expiry: '365' })).toEqual({
       name: 'CI',
       scope: 'write',
@@ -34,7 +34,7 @@ describe('toCreateRequest', () => {
     });
   });
 
-  it('無期限はnullにする', () => {
+  it('turns never into null', () => {
     expect(toCreateRequest({ name: 'CI', scope: 'read', expiry: 'never' }).expiresInDays).toBeNull();
   });
 });

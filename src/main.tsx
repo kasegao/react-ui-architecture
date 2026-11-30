@@ -9,7 +9,7 @@ import { detectLocale } from './i18n/locale';
 import { worker } from './mocks/browser';
 import { router } from './router';
 
-// バックエンドを持たないPoCのため、本番ビルドでもMSWでAPIを代替する
+// This PoC has no backend, so MSW stands in for the API even in production builds
 await worker.start({ onUnhandledFrame: 'bypass' });
 
 const locale = detectLocale(window.location.search, navigator.languages);

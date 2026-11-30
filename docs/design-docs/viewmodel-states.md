@@ -1,15 +1,15 @@
-# ViewModelで不正な状態を表せないようにする
+# Making invalid states unrepresentable in the ViewModel
 
-ViewModelは、画面が取り得る状態をDiscriminated Unionで列挙します。失効の確認ダイアログは次の型です。
+A ViewModel lists the states a screen can be in as a discriminated union. The confirmation dialog for revoking has this type:
 
 ```ts
 export type RevokeDialog =
   | { type: 'closed' }
   | { type: 'confirming'; keyName: string; onConfirm: () => void; onCancel: () => void }
   | { type: 'submitting'; keyName: string }
-  | { type: 'failed'; keyName: string; message: string; onConfirm: () => void; onCancel: () => void };
+  | { type: 'failed'; keyName: string; onConfirm: () => void; onCancel: () => void };
 ```
 
-`submitting`には`onConfirm`も`onCancel`もないため、送信中に二重送信やキャンセルができる画面は、Viewをどう書いても作れません。`isOpen`や`isSubmitting`などのフラグを並べた型では、`isOpen: false`かつ`isSubmitting: true`のような組み合わせも値として作れてしまいます。
+`submitting` has neither `onConfirm` nor `onCancel`, so no matter how the View is written, it cannot produce a screen that submits twice or cancels while submitting. A type made of flags such as `isOpen` and `isSubmitting` would also allow combinations like `isOpen: false` with `isSubmitting: true` as values.
 
-Storyは、この型の各ケースに対応させて作ります。
+Stories are written one per case of this type.

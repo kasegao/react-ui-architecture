@@ -1,7 +1,7 @@
 import 'i18next';
 import type ja from './locales/ja.json';
 
-// t() のキーを辞書の型で検査する。存在しないキーは型エラーになる
+// Check the keys of t() against the dictionary type. A missing key is a type error
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'translation';

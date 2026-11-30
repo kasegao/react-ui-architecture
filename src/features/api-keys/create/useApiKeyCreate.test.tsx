@@ -17,12 +17,12 @@ function renderCreate() {
 }
 
 function editing(viewModel: ApiKeyCreateViewModel) {
-  if (viewModel.type !== 'editing') throw new Error(`type は ${viewModel.type}`);
+  if (viewModel.type !== 'editing') throw new Error(`type is ${viewModel.type}`);
   return viewModel;
 }
 
 describe('useApiKeyCreate', () => {
-  it('初期状態はエラーのないediting', () => {
+  it('starts as editing with no errors', () => {
     const { result } = renderCreate();
 
     expect(editing(result.current)).toMatchObject({
@@ -32,8 +32,8 @@ describe('useApiKeyCreate', () => {
     });
   });
 
-  it('名前が空のまま送信すると、APIを呼ばずに入力エラーを出す', () => {
-    // ハンドラーを登録していないため、APIを呼ぶとテストが失敗する
+  it('shows a validation error without calling the API when submitted with an empty name', () => {
+    // No handler is registered, so the test fails if the API is called
     const { result } = renderCreate();
 
     act(() => editing(result.current).onSubmit());
@@ -43,7 +43,7 @@ describe('useApiKeyCreate', () => {
     expect(editing(result.current).errors).toEqual({});
   });
 
-  it('送信するとsubmittingを経てcreatedになる', async () => {
+  it('becomes created after submitting', async () => {
     server.use(...createHandlers([], { delayMs: 50 }));
     const { result, onDone } = renderCreate();
 
@@ -60,7 +60,7 @@ describe('useApiKeyCreate', () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it('発行に失敗すると、入力を保ったままeditingへ戻る', async () => {
+  it('returns to editing with the input kept when creating fails', async () => {
     server.use(
       http.post('/api/api-keys', () => HttpResponse.json({ message: 'error' }, { status: 500 })),
     );

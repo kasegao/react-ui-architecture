@@ -48,8 +48,8 @@ const onRevoke = fn();
 const onKeywordChange = fn();
 const onStatusChange = fn();
 
-// 状態だけを表すStoryでは、操作の結果として表示されるStoryへ移動する。
-// 送信中のような途中の状態は経由しない
+// Stories that only show a state navigate to the story that results from the interaction.
+// They skip intermediate states such as submitting
 const toList = linkTo('Pages/API keys/Mobile', 'List');
 const toDetail = linkTo('Pages/API keys/Mobile', 'Detail');
 const toRevokeConfirming = linkTo('Pages/API keys/Mobile', 'Confirm revoke');
@@ -78,15 +78,15 @@ const detail = (
     ...patch,
   }) satisfies ApiKeyListMobileScreen;
 
-// 押せない操作にリンクを渡すと、画面遷移のビューアーに矢印が出る。
-// 詳細には「APIキーを発行」がなく、ダイアログを開いている間は後ろにある詳細も操作できない
+// A link on an action that cannot be triggered would show up as an arrow in the screen-flow viewer.
+// The detail has no "Create API key" button, and the detail behind an open dialog cannot be operated either
 const onDetail = { onCreate };
 const behindDialog = { screen: detail(activeItem, { onBack, onRevoke }), onCreate };
 
 const meta = {
   title: 'Pages/API keys/Mobile',
   component: ApiKeyListMobileView,
-  // スクリーンショット比較では、このタグが付いたStoryをSPの幅で描画する
+  // The screenshot comparison renders stories with this tag at mobile width
   tags: ['mobile'],
   globals: { viewport: { value: 'mobile2', isRotated: false } },
   args: {
@@ -108,7 +108,7 @@ export const NoMatch: Story = {
     screen: list({
       filter: { keyword: 'unknown', status: 'active', onKeywordChange, onStatusChange },
       items: [],
-      // 項目がないので、詳細を開くボタンも表示されない
+      // There are no items, so no button to open the detail is rendered either
       onOpen,
     }),
   },
@@ -189,7 +189,7 @@ export const InteractList: Story = {
   args: { screen: list({ onOpen }), onCreate },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getAllByRole('listitem')).toHaveLength(items.length);
-    // 失効は詳細で行うため、一覧には失効ボタンがない
+    // Revoking happens in the detail, so the list has no revoke button
     await expect(canvas.queryByRole('button', { name: /失効$/ })).toBeNull();
 
     await userEvent.click(canvas.getByRole('button', { name: /staging/ }));

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('一覧を表示し、状態で絞り込める', async ({ page }) => {
+test('shows the list and filters by status', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveURL(/\/api-keys$/);
@@ -13,7 +13,7 @@ test('一覧を表示し、状態で絞り込める', async ({ page }) => {
   await expect(page.getByText('5件中1件を表示')).toBeVisible();
 });
 
-test('APIキーを発行すると、一覧に追加される', async ({ page }) => {
+test('adds a created API key to the list', async ({ page }) => {
   await page.goto('/api-keys');
   await page.getByRole('button', { name: 'APIキーを発行' }).click();
   await expect(page).toHaveURL(/\/api-keys\/new$/);
@@ -37,7 +37,7 @@ test('APIキーを発行すると、一覧に追加される', async ({ page }) 
   await expect(row).toContainText('有効');
 });
 
-test('APIキーを失効すると、状態が失効済みになる', async ({ page }) => {
+test('marks a revoked API key as revoked', async ({ page }) => {
   await page.goto('/api-keys');
   await page.getByRole('button', { name: 'CIを失効' }).click();
 

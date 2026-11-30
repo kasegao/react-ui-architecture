@@ -1,9 +1,9 @@
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// linkToは、遷移先のStoryがなくてもエラーにならない。
-// StoryのタイトルやStory名を変えたときにリンクが切れたことを、ここで検出する
-describe('Story間のリンク', () => {
+// linkTo does not fail when the target story is missing.
+// This test catches links broken by renaming a story's title or name
+describe('links between stories', () => {
   const sources = globSync('src/**/*.stories.tsx').map((file) => ({
     file,
     source: readFileSync(file, 'utf8'),
@@ -23,17 +23,17 @@ describe('Story間のリンク', () => {
     })),
   );
 
-  it('リンクが見つかる', () => {
+  it('finds links', () => {
     expect(links.length).toBeGreaterThan(0);
   });
 
-  // 文字列リテラル以外を渡すと、このテストで遷移先を検査できない
-  it.each(sources)('$file はlinkToにタイトルとStory名を文字列リテラルで渡す', ({ file, source }) => {
+  // This test cannot check targets that are not string literals
+  it.each(sources)('$file passes the title and story name to linkTo as string literals', ({ file, source }) => {
     const calls = source.match(/linkTo\(/g)?.length ?? 0;
     expect(links.filter((link) => link.file === file)).toHaveLength(calls);
   });
 
-  it.each(links)('$file のリンク先「$target」がある', ({ target }) => {
+  it.each(links)('the target "$target" linked from $file exists', ({ target }) => {
     expect(stories).toContain(target);
   });
 });

@@ -1,4 +1,4 @@
-/** PC用とSP用のViewModelが共通で使う型。 */
+/** Types shared by the desktop and mobile ViewModels. */
 
 export type ApiKeyStatus = 'active' | 'expired' | 'revoked';
 export type ApiKeyScope = 'read' | 'write';
@@ -11,9 +11,9 @@ export type ApiKeyItem = {
   scope: ApiKeyScope;
   status: ApiKeyStatus;
   createdAt: string;
-  /** nullは無期限 */
+  /** null means it never expires */
   expiresAt: string | null;
-  /** nullは未使用 */
+  /** null means it has never been used */
   lastUsedAt: string | null;
   canRevoke: boolean;
 };
@@ -25,7 +25,7 @@ export type ApiKeyListFilter = {
   onStatusChange: (status: StatusFilter) => void;
 };
 
-/** 一覧を表示できない状態 */
+/** States in which the list cannot be shown */
 export type ApiKeyListUnavailable =
   | { type: 'loading' }
   | { type: 'error'; onRetry: () => void }
@@ -37,5 +37,5 @@ export type RevokeDialog =
   | { type: 'submitting'; keyName: string }
   | { type: 'failed'; keyName: string; onConfirm: () => void; onCancel: () => void };
 
-/** 操作の完了通知。文言は、Viewが種類と値から作る */
+/** Notice that an action completed. The View builds the text from the type and the values */
 export type Notice = { type: 'revoked'; keyName: string; onDismiss: () => void } | null;

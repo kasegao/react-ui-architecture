@@ -1,12 +1,12 @@
-# 設計ドキュメント
+# Design documents
 
-設計の判断と、その理由を記録します。コードの構成そのものは [ARCHITECTURE.md](../../ARCHITECTURE.md) にあります。
+Design decisions and the reasons behind them. The code layout itself is described in [ARCHITECTURE.md](../../ARCHITECTURE.md).
 
-| 資料 | 内容 |
+| Document | Content |
 | --- | --- |
-| [core-beliefs.md](core-beliefs.md) | このサンプルで検証したいことと、確認できる箇所、確かめていないこと |
-| [viewmodel-states.md](viewmodel-states.md) | ViewModelで不正な状態を表せないようにする |
-| [adaptive-layout.md](adaptive-layout.md) | PCとSPで画面構成を分ける基準と、一覧画面での適用 |
-| [i18n.md](i18n.md) | 文言をViewがreact-i18nextで引く理由と、辞書の持ち方 |
+| [core-beliefs.md](core-beliefs.md) | What this sample sets out to verify, where to see it, and what it does not verify |
+| [viewmodel-states.md](viewmodel-states.md) | Making invalid states unrepresentable in the ViewModel |
+| [adaptive-layout.md](adaptive-layout.md) | When to split a screen between desktop and mobile, and how that applies to the list screen |
+| [i18n.md](i18n.md) | Why Views look up text with react-i18next, and how the dictionaries are kept |
 
-設計の判断を足すときは、このディレクトリーにファイルを追加し、この表に行を足します。
+To record another decision, add a file to this directory and a row to this table.

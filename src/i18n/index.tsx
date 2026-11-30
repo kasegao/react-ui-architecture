@@ -12,18 +12,18 @@ function createI18n(locale: Locale): i18n {
   void instance.use(initReactI18next).init({
     lng: locale,
     resources: { [locale]: { translation: resources[locale] } },
-    // Reactが値をエスケープするため、i18nextではエスケープしない
+    // React escapes values, so i18next does not need to
     interpolation: { escapeValue: false },
-    // 辞書を同梱しているので、同期で初期化する。最初の描画から文言が出る
+    // The dictionaries are bundled, so initialize synchronously. Text is there from the first render
     initAsync: false,
   });
   return instance;
 }
 
-// 言語ごとにインスタンスを分ける。Storybookで言語を切り替えても、副作用なしで描画できる
+// One instance per language. Switching the language in Storybook then renders without side effects
 const instances: Record<Locale, i18n> = { ja: createI18n('ja'), en: createI18n('en') };
 
-/** この中のViewは、`useTranslation()` で指定した言語の文言を得る */
+/** Views inside get text in the given language from `useTranslation()` */
 export function I18nProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
   return <I18nextProvider i18n={instances[locale]}>{children}</I18nextProvider>;
 }

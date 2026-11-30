@@ -10,8 +10,8 @@ export function ApiKeyListPage() {
   const layout = useViewportLayout();
   const navigate = useNavigate();
   const { key } = useSearch({ from: '/api-keys' });
-  // 画面構成が切り替わっても保つ状態は、切り替えより上で持つ。
-  // 絞り込みの条件はここに、SPで表示中のキーはURLに置く
+  // State that must survive a layout switch lives above the switch.
+  // The filter lives here, and the key shown on mobile lives in the URL
   const filter = useApiKeyFilter();
   const onCreate = () => void navigate({ to: '/api-keys/new' });
 

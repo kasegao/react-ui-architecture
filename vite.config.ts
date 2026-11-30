@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     projects: [
       {
-        // Logic と Hook のテスト
+        // Tests for Logic and Hooks
         extends: true,
         test: {
           name: 'unit',
@@ -20,7 +20,7 @@ export default defineConfig({
         },
       },
       {
-        // View のテスト。各 Story を描画し、play 関数を実行する
+        // Tests for Views. Renders each story and runs its play function
         extends: true,
         plugins: [storybookTest({ configDir: path.join(import.meta.dirname, '.storybook') })],
         test: {

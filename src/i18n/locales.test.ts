@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import ja from './locales/ja.json';
 
-/** 辞書の葉までのキーと、埋め込む値の名前を列挙する */
+/** Lists the keys down to the leaves, with the names of interpolated values */
 function shapeOf(value: unknown, prefix = ''): string[] {
   if (typeof value === 'string') {
     const params = [...value.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort();
@@ -13,9 +13,9 @@ function shapeOf(value: unknown, prefix = ''): string[] {
   );
 }
 
-describe('辞書', () => {
-  // t() のキーの型は日本語の辞書から作る。英語の辞書の過不足は、型では検出できない
-  it('日本語と英語の辞書は、同じキーと同じ埋め込みの値を持つ', () => {
+describe('dictionaries', () => {
+  // The key type of t() comes from the Japanese dictionary. Types cannot catch missing or extra keys in the English one
+  it('the Japanese and English dictionaries have the same keys and the same interpolated values', () => {
     expect(shapeOf(en)).toEqual(shapeOf(ja));
   });
 });

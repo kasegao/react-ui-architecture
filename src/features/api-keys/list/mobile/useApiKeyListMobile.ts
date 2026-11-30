@@ -22,7 +22,7 @@ export function useApiKeyListMobile({
   const screen = ((): ApiKeyListMobileScreen => {
     if (state.type !== 'ready') return state;
 
-    // 絞り込みの条件に合わないキーも、詳細は表示する
+    // The detail is shown even for a key that does not match the filter
     const selected = state.items.find((item) => item.id === selectedKeyId);
     if (selected) {
       return { type: 'detail', item: selected, onBack, onRevoke: () => requestRevoke(selected) };

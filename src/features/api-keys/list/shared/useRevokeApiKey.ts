@@ -6,7 +6,7 @@ import type { Notice, RevokeDialog } from './apiKeyList.types';
 
 type RevokeTarget = { id: string; name: string };
 
-/** 失効の確認、実行、完了通知。 */
+/** Confirmation, execution and completion notice of a revoke. */
 export function useRevokeApiKey(): {
   revokeDialog: RevokeDialog;
   notice: Notice;
@@ -14,7 +14,7 @@ export function useRevokeApiKey(): {
 } {
   const queryClient = useQueryClient();
   const [target, setTarget] = useState<RevokeTarget | null>(null);
-  // 完了を通知するキーの名前
+  // Name of the key whose completion is being reported
   const [notice, setNotice] = useState<string | null>(null);
 
   const revoke = useMutation({

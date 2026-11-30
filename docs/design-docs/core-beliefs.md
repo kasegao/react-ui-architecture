@@ -1,18 +1,18 @@
-# 検証したいこと
+# What this sample sets out to verify
 
-Figmaなどでワイヤーフレームを作る工程を、UIの先行実装に置き換えられるかを検証します。画面のViewを先に実装してStorybookでレビューし、そのViewをそのまま本番のUIとして使います。
+Whether applying MVVM strictly lets Storybook serve as the wireframe. Views are implemented first and reviewed in Storybook, and the same Views ship as the production UI, so there is no separate wireframing step whose output has to be kept in sync with the implementation.
 
-## このサンプルで確認できる箇所
+## Where to see it in this sample
 
-- **ViewModelの型を起点に、UIとロジックを独立して開発できること。** ViewとStoriesは、Hook、Logic、APIを参照していません。HookとLogicのテストは、Viewを描画しません。両者が共有するのは`XxxViewModel.ts`だけです。
-- **Storybookで、ワイヤーフレーム作成をUIの先行実装に置き換えられること。** StorybookのPagesに、発行画面と、PC用・SP用の一覧画面の状態が合わせて27個あります。どれも、共通レイアウトの中に本番と同じViewを描画したものです。画面や状態が変わる操作には遷移先のStoryを指定しており、ボタンを押して画面の流れをたどれます。
-- **ワイヤーフレーム、画面仕様、実装、テストの成果物を再利用できること。** Storyは、レビュー用の画面、Viewのテスト、スクリーンショット比較の入力を兼ねています。MSWのハンドラーは、Hookのテスト、開発時のアプリ、E2Eテストで共通です。
-- **UIとロジックを独立してテストできること。** 「テスト方法」の表のとおり、役割ごとにテストが分かれています。
-- **PCとSPで画面構成を分けても、処理を二重に実装せずに済むこと。** 一覧画面の取得、絞り込み、失効は`shared/`のHookとLogicにあり、`useApiKeyListDesktop`と`useApiKeyListMobile`は、それらを組み合わせてViewModelを作るだけです。
-- **Coding Agentによる開発と親和性が高いこと。** 工程ごとに、変更するファイルと完了を判定するコマンドが決まります。依存の方向は`architecture.test.ts`が検査します。
+- **UI and logic can be developed independently, starting from the ViewModel type.** Views and stories do not refer to Hooks, Logic or the API. Tests of Hooks and Logic do not render a View. The only thing the two sides share is `XxxViewModel.ts`.
+- **Storybook can take the place of wireframing.** "Pages" in Storybook has 27 states across the create screen and the desktop and mobile list screens. Each one is the production View rendered inside the shared layout. Actions that change the screen or the state have a target story, so the flow can be followed by pressing buttons.
+- **The same artifacts serve as wireframe, screen specification, implementation and tests.** A story is the screen under review, the input of the View tests and the input of the screenshot comparison. The MSW handlers are shared by the Hook tests, the app during development and the E2E tests.
+- **UI and logic can be tested independently.** Tests are split by role, as in the table in "Testing".
+- **Splitting a screen between desktop and mobile does not duplicate the processing.** Fetching, filtering and revoking for the list screen live in the Hooks and Logic under `shared/`; `useApiKeyListDesktop` and `useApiKeyListMobile` only combine them into a ViewModel.
+- **It fits development with coding agents.** Each step has a fixed set of files to change and a command that decides completion. The direction of dependencies is checked by `architecture.test.ts`.
 
-「テスト方法」は [docs/TESTING.md](../TESTING.md)、工程ごとのファイルとコマンドは [docs/WORKFLOW.md](../WORKFLOW.md) にあります。
+"Testing" is [docs/TESTING.md](../TESTING.md); the files and commands for each step are in [docs/WORKFLOW.md](../WORKFLOW.md).
 
-## 確かめていないこと
+## What it does not verify
 
-デザイナーがStorybook上のレビューだけで設計を進められるか、画面数が増えたときにStoryの保守が負担にならないかは、このサンプルでは確かめていません。
+Whether designers can carry a design forward by reviewing in Storybook alone, and whether maintaining stories becomes a burden as the number of screens grows, are not verified by this sample.

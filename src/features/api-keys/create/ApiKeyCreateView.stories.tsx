@@ -9,8 +9,8 @@ const onSubmit = fn();
 const onCancel = fn();
 const onDone = fn();
 
-// 状態だけを表すStoryでは、操作の結果として表示されるStoryへ移動する。
-// 送信中のような途中の状態は経由しない
+// Stories that only show a state navigate to the story that results from the interaction.
+// They skip intermediate states such as submitting
 const toCreated = linkTo('Pages/Create API key', 'Created');
 const toCreatedMobile = linkTo('Pages/Create API key', 'Created (mobile width)');
 const toDesktopList = linkTo('Pages/API keys/Desktop', 'List');
@@ -49,7 +49,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Editing: Story = { name: 'Editing', args: editing() };
 
-// PCとSPで同じViewを使う。SPの幅に追従することを確かめる
+// Desktop and mobile share the same View. This checks that it adapts to mobile width
 export const EditingMobile: Story = {
   name: 'Editing (mobile width)',
   args: editing({ onSubmit: toCreatedMobile, onCancel: toMobileList }),

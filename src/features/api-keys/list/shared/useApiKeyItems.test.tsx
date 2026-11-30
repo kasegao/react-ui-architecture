@@ -18,12 +18,12 @@ function renderItems(filter = noFilter) {
 }
 
 function ready(state: ApiKeyItemsState) {
-  if (state.type !== 'ready') throw new Error(`type は ${state.type}`);
+  if (state.type !== 'ready') throw new Error(`type is ${state.type}`);
   return state;
 }
 
 describe('useApiKeyItems', () => {
-  it('取得中はloading、取得できたらreadyになる', async () => {
+  it('is loading while fetching and ready once fetched', async () => {
     server.use(...createHandlers(seedApiKeys));
     const { result } = renderItems();
 
@@ -38,14 +38,14 @@ describe('useApiKeyItems', () => {
     ]);
   });
 
-  it('APIキーが0件ならemptyになる', async () => {
+  it('is empty when there are no API keys', async () => {
     server.use(...createHandlers([]));
     const { result } = renderItems();
 
     await waitFor(() => expect(result.current).toEqual({ type: 'empty' }));
   });
 
-  it('取得に失敗するとerrorになり、再読み込みでreadyになる', async () => {
+  it('is error when fetching fails, and ready after a retry', async () => {
     const serverError = () => HttpResponse.json({ message: 'error' }, { status: 500 });
     server.use(http.get('/api/api-keys', serverError, { once: true }), ...createHandlers(seedApiKeys));
     const { result } = renderItems();
@@ -58,7 +58,7 @@ describe('useApiKeyItems', () => {
     await waitFor(() => expect(result.current.type).toBe('ready'));
   });
 
-  it('条件に合うキーをfilteredItemsに入れ、itemsには絞り込み前のキーを残す', async () => {
+  it('puts matching keys in filteredItems and keeps all keys in items', async () => {
     server.use(...createHandlers(seedApiKeys));
     const { result, rerender } = renderItems();
     await waitFor(() => expect(result.current.type).toBe('ready'));

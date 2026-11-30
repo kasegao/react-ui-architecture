@@ -1,15 +1,15 @@
-# PCとSPで画面構成を分ける
+# Splitting a screen between desktop and mobile
 
-PCとSPでは、画面の幅だけでなく、入力手段や一度に見せられる情報量も違います。操作の流れが違う画面は、ViewとViewModelをPC用とSP用に分けます。データの取得や更新、絞り込みなどの処理はHookとLogicに切り出し、両方のViewModelから使います。
+Desktop and mobile differ not only in width but also in the means of input and in how much can be shown at once. When the flow of interaction differs, the View and the ViewModel are split into a desktop one and a mobile one. Fetching, updating, filtering and the like are extracted into Hooks and Logic and used from both ViewModels.
 
-一覧画面は、次のように分けています。
+The list screen is split like this:
 
-| | PC | SP |
+| | Desktop | Mobile |
 | --- | --- | --- |
-| 一覧 | 8つの項目をすべて表に並べる | 名前、キー、状態だけを並べ、キーを選ぶと詳細へ進む |
-| 失効 | 一覧を表示したまま、行のボタンから失効する | 詳細へ進んでから失効する |
+| List | All eight fields are laid out in a table | Only the name, key and status are listed; selecting a key moves to its detail |
+| Revoke | Revoked from a button in the row, without leaving the list | Revoked from the detail |
 
-この違いは、ViewModelの型に表れます。PC用は、`content`が`ready`のときに`rows`と`onRevoke(id)`を持ちます。SP用は、`screen`に`list`と`detail`があり、`list`が`onOpen(id)`を、`detail`が`onBack`と`onRevoke`を持ちます。
+The difference shows in the ViewModel types. The desktop one has `rows` and `onRevoke(id)` when `content` is `ready`. The mobile one has `list` and `detail` in `screen`; `list` has `onOpen(id)`, and `detail` has `onBack` and `onRevoke`.
 
 ```text
 ApiKeyListDesktopView         ApiKeyListMobileView
@@ -18,14 +18,14 @@ ApiKeyListDesktopViewModel    ApiKeyListMobileViewModel
          │                             │
 useApiKeyListDesktop          useApiKeyListMobile
          └──────────────┬──────────────┘
-  useApiKeyItems、useRevokeApiKey、useApiKeyFilter
+  useApiKeyItems, useRevokeApiKey, useApiKeyFilter
   apiKeyList.logic.ts
                         │
-                 APIクライアント
+                  API client
 ```
 
-- 分けるかどうかは、実装が似ているかではなく、変更の理由が同じかで決めます。発行画面は、PCとSPで入力項目も操作の順序も同じなので、ViewもViewModelも1つです。幅の違いには、折り返しと余白の指定で対応しています。
-- `desktop/`と`mobile/`は、互いをimportしません。共有するものは`shared/`に置きます。一方のViewModelに操作を足しても、もう一方のファイルは変更せずに済みます。
-- 状態のチップ、絞り込みのフォーム、失効の確認ダイアログは、PCとSPで見た目も操作も同じです。`shared/ApiKeyListParts.tsx`にUI部品として置き、両方のViewから使います。`*Parts.tsx`には、Viewと同じ依存のルールを適用します。
-- 画面構成は、Pageが`useViewportLayout`で選びます。端末の種類は判定せず、Viewportの幅がデザインシステムのブレークポイント`desktop`（48em）以上ならPC用、未満ならSP用にします。
-- 画面構成が切り替わると、それまでのViewとHookは破棄されます。切り替えの前後で保つ状態は、切り替えより上で持ちます。絞り込みの条件はPageが`useApiKeyFilter`で持ち、SPで表示中のキーはURLの`?key=`に置いています。失効の確認ダイアログの状態は保たないため、開いたまま幅を変えると閉じます。
+- Whether to split is decided by whether the reasons for change are the same, not by whether the implementations look alike. The create screen has the same fields and the same order of interaction on desktop and mobile, so it has one View and one ViewModel. The difference in width is handled with wrapping and spacing.
+- `desktop/` and `mobile/` do not import each other. What they share goes into `shared/`. Adding an action to one ViewModel leaves the files of the other untouched.
+- The status chip, the filter form and the revoke confirmation dialog look and behave the same on desktop and mobile. They live in `shared/ApiKeyListParts.tsx` as UI parts used by both Views. `*Parts.tsx` follows the same dependency rules as Views.
+- The Page picks the layout with `useViewportLayout`. It does not detect the device type: a viewport at least as wide as the design system's `desktop` breakpoint (48em) gets the desktop layout, and a narrower one gets the mobile layout.
+- When the layout switches, the previous View and Hook are discarded. State that must survive the switch lives above it: the Page holds the filter with `useApiKeyFilter`, and the key being shown on mobile is in `?key=` in the URL. The state of the revoke confirmation dialog is not kept, so changing the width while it is open closes it.

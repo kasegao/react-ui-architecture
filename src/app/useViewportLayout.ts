@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 export type ViewportLayout = 'desktop' | 'mobile';
 
-// デザインシステムのブレークポイント `desktop` と同じ幅で切り替える
+// Switch at the same width as the design system's `desktop` breakpoint
 const desktopQuery = '(min-width: 48em)';
 
 function subscribe(onChange: () => void) {
@@ -11,7 +11,7 @@ function subscribe(onChange: () => void) {
   return () => media.removeEventListener('change', onChange);
 }
 
-/** 画面構成を、端末の種類ではなくViewportの幅で決める。 */
+/** Chooses the layout by viewport width, not by device type. */
 export function useViewportLayout(): ViewportLayout {
   return useSyncExternalStore(subscribe, () =>
     window.matchMedia(desktopQuery).matches ? 'desktop' : 'mobile',

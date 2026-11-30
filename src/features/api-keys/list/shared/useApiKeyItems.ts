@@ -8,9 +8,9 @@ export type ApiKeyItemsState =
   | ApiKeyListUnavailable
   | {
       type: 'ready';
-      /** 絞り込み前のすべてのキー */
+      /** All keys, before filtering */
       items: ApiKeyItem[];
-      /** 絞り込み後のキー */
+      /** Keys after filtering */
       filteredItems: ApiKeyItem[];
     };
 

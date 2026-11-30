@@ -28,7 +28,7 @@ const indexRoute = createRoute({
 const apiKeyListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/api-keys',
-  // SPの詳細で表示するキー。PCでは使わないが、画面構成が切り替わっても残る
+  // The key shown in the mobile detail. Desktop does not use it, but it survives a layout switch
   validateSearch: (search: Record<string, unknown>): { key?: string } =>
     typeof search.key === 'string' ? { key: search.key } : {},
   component: ApiKeyListPage,
