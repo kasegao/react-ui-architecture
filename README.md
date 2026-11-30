@@ -16,7 +16,7 @@ pnpm storybook                          # Storybook: http://localhost:6006
 pnpm flow                               # 画面遷移の一覧: http://localhost:6007（Storybookの起動が必要）
 ```
 
-`pnpm flow` は、Storyを画面遷移のグラフとして一覧する[Storybook Flow](https://github.com/kasegao/storybook-flow)を起動します。npmに公開されるまでは、隣のディレクトリーの `../storybook-flow` を `link:` で参照しています。先に `../storybook-flow` で `pnpm install` と `pnpm build` を実行しておきます。
+`pnpm flow` は、Storyを画面遷移のグラフとして一覧する[Storybook Flow](https://github.com/kasegao/storybook-flow)を起動します。
 
 画面は日本語と英語で表示できます。アプリはブラウザーの言語設定で言語を決め、URLに `?lang=en` を付けると英語になります。Storybookでは、ツールバーの「Language」で切り替えます。
 

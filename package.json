@@ -19,7 +19,7 @@
     "react-i18next": "18.0.3"
   },
   "devDependencies": {
-    "@kasegao/storybook-flow": "link:../storybook-flow",
+    "@kasegao/storybook-flow": "1.0.0",
     "@pandacss/dev": "2.6.0",
     "@pandacss/preset-base": "2.6.0",
     "@pandacss/vite": "2.6.0",
